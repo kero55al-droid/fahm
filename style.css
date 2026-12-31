@@ -162,3 +162,35 @@ nav.tabs button .ic{display:grid;place-items:center;height:24px}
 .empty .em svg{width:34px;height:34px;color:#b3c0b8}
 .sheet button.act .ic svg{width:17px;height:17px}
 .book.done{border-color:#cfe0d4;background:#fbfdfa}
+
+/* font size control */
+.fontctl{display:none;gap:6px;margin-inline-start:8px}
+.fontctl button{width:40px;height:34px;border-radius:11px;background:rgba(255,255,255,.12);color:#f3ecdd;
+  font-size:.92em;font-weight:700;display:flex;align-items:center;justify-content:center;gap:1px}
+.fontctl button .pm{font-size:1.05em;line-height:1}
+.fontctl button:active{background:rgba(255,255,255,.24)}
+
+/* chapter verse rows are now links into the verse view */
+.v{cursor:pointer}
+.v:active{filter:brightness(.985)}
+.v .pin.note{color:var(--gold)}
+
+/* verse view */
+.vcard{padding:14px 14px 12px}
+.vtext{display:flex;gap:8px;align-items:flex-start;font-size:1.06em;line-height:2.1;border-radius:12px;padding:8px 10px}
+.vtext .n{display:inline-flex;align-items:center;justify-content:center;min-width:1.5em;height:1.5em;border-radius:50%;
+  background:#eef3ec;color:var(--green);font-size:.72em;font-weight:700;flex:0 0 auto;margin-top:.35em}
+.vacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.vact{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;
+  background:#fdfaf2;font-size:.84em;font-weight:600}
+.vact:active{background:#f4eddd}
+.vact .ic{display:inline-flex;line-height:0}
+.swatches{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.swlab{font-size:.8em;color:var(--ink-soft);font-weight:600}
+.sw{width:26px;height:26px;border-radius:50%;border:1px solid rgba(35,48,43,.14)}
+.sw.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--green)}
+.sw.none{display:grid;place-items:center;font-size:.75em;color:var(--ink-soft);background:#f6f1e5}
+.notebox{margin-top:12px}
+.notebox textarea{width:100%;min-height:92px;border:1px solid var(--line);border-radius:12px;background:#fdfaf2;
+  padding:10px 12px;font-family:inherit;font-size:.92em;line-height:1.8;resize:vertical;color:var(--ink)}
+.expbody p{margin:0 0 12px}
