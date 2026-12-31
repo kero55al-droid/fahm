@@ -307,6 +307,12 @@ async function renderVerse(b,c,v){
     sw.appendChild(none);
     card.appendChild(sw);
 
+    if(store.notes[key]){
+      const sv=el('div','vnotes');
+      sv.style.margin='12px 0 0';
+      sv.innerHTML=`<div style="font-size:.72em;color:var(--gold);font-weight:700;margin-bottom:2px">ملاحظتي</div>${esc(store.notes[key])}`;
+      card.appendChild(sv);
+    }
     const nb=el('div','notebox');nb.style.display='none';
     nb.innerHTML=`<textarea id="vnote" placeholder="اكتب ملاحظتك على الآية…"></textarea><div class="row" style="margin-top:8px"><button class="btn" id="vsave">حفظ الملاحظة</button></div>`;
     card.appendChild(nb);
