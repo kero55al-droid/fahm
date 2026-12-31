@@ -41,6 +41,31 @@ VIS['galilee-judea']=hl=>svg('0 0 360 470',`
  <rect x="6" y="442" width="348" height="22" fill="#fffdf8" opacity=".75"/>
  ${T(180,457,'خريطة توضيحية لأماكن خدمة يسوع',8.5,'#8b7a58')}
 `);
+VIS['egypt-route']=hl=>svg('0 0 360 520',`
+ <rect width="360" height="520" fill="${LAND}"/>
+ <path d="M0 0 L214 0 L152 72 L96 134 L40 172 L0 190 Z" fill="${SEA}"/>
+ <path d="M214 0 L152 72 L96 134 L40 172 L0 190" fill="none" stroke="#a8c6cc" stroke-width="2"/>
+ ${T(88,92,'البحر المتوسط',9,'#7d9aa0')}
+ <path d="M124 520 C116 430 104 330 100 236" fill="none" stroke="#a8c6cc" stroke-width="6" opacity=".9"/>
+ <path d="M100 236 L62 176" fill="none" stroke="#a8c6cc" stroke-width="4" opacity=".9"/>
+ <path d="M100 236 L124 176" fill="none" stroke="#a8c6cc" stroke-width="4" opacity=".9"/>
+ ${T(206,352,'نهر النيل',9,'#7d9aa0')}
+ <path d="M168 172 C162 250 156 360 150 520" fill="none" stroke="${LINE}" stroke-width="1.6" stroke-dasharray="5 7"/>
+ ${T(178,300,'حد مصر',8.5,'#8b7a58')}
+ ${T(300,58,'اليهودية',12,'#c3b190')}
+ ${T(196,430,'مصر',13,'#c3b190')}
+ ${T(244,262,'سينا',10,'#c3b190')}
+ <path d="M296 122 C288 140 250 148 210 152 C192 158 178 178 150 214 C130 250 112 292 104 330" fill="none" stroke="${RED}" stroke-width="2.4" stroke-dasharray="7 5" opacity=".85"/>
+ ${city(300,96,'jerusalem','أورشليم',hl,0,-10)}
+ ${city(296,122,'bethlehem','بيت لحم',hl,0,17)}
+ ${city(282,154,'hebron','حبرون',hl,0,17)}
+ ${city(208,150,'gaza','غزة',hl,0,18)}
+ ${city(172,170,'raphia','رفيح',hl,-2,18)}
+ ${city(58,180,'alexandria','الإسكندرية',hl,26,20)}
+ ${city(104,330,'egypt','',hl,0,0)}
+ <rect x="6" y="490" width="348" height="24" fill="#fffdf8" opacity=".85"/>
+ ${T(180,506,'رحلة الهروب إلى مصر والرجوع منها',8.5,'#8b7a58')}
+`);
 VIS['jerusalem']=hl=>svg('0 0 360 320',`
  <rect width="360" height="320" fill="${LAND}"/>
  <path d="M36 44 L246 44 L296 96 L296 250 L36 250 Z" fill="#f9f2e0" stroke="${LINE}" stroke-width="3"/>
