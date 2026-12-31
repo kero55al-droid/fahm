@@ -77,12 +77,28 @@ async function loadStudy(){
   }catch(e){}
   cache.study=out; return cache.study;
 }
+async function loadStudyFor(b,c){
+  cache.studyB=cache.studyB||{};
+  if(cache.studyB[b]&&(!c||cache.studyB[b][String(c)]))return cache.studyB[b];
+  let base=null;
+  try{const r=await fetch('study.json'); base=await r.json();}catch(e){}
+  let out={};
+  if(base&&base[b])Object.assign(out,base[b]);
+  try{
+    const ri=await fetch('studyidx.json'); const idx=await ri.json();
+    const parts=(idx[b]||[]).filter(p=>!c||(p.c&&c>=p.c[0]&&c<=p.c[1]));
+    const files=parts.map(p=>p.f);
+    const got=await Promise.all(files.map(f=>fetch(f).then(r=>r.ok?r.json():null).catch(()=>null)));
+    got.forEach(p=>{if(p&&p[b])Object.assign(out,p[b]);});
+  }catch(e){}
+  cache.studyB[b]=Object.assign(cache.studyB[b]||{},out); return cache.studyB[b];
+}
 async function loadRest(){
   if(cache.rest)return cache.rest;
   const r=await fetch('rest.json'); cache.rest=await r.json(); return cache.rest;
 }
 function studyFor(b,c){
-  const s=cache.study&&cache.study[b]; if(!s)return null; return s[String(c)]||null;
+  const s=(cache.studyB&&cache.studyB[b])||(cache.study&&cache.study[b]); if(!s)return null; return s[String(c)]||null;
 }
 function restFor(b,c){ const r=cache.rest&&cache.rest[b]; return r?(r[String(c)]||null):null; }
 
@@ -202,7 +218,7 @@ async function renderChapter(b,c){
   const m=$('#view'); m.innerHTML='<div class="loading">جارٍ التحميل…</div>';
   window.scrollTo(0,0);
   try{
-    const [txt]=await Promise.all([loadText(b),loadStudy()]);
+    const [txt]=await Promise.all([loadText(b),loadStudyFor(b,c)]);
     if(!studyFor(b,c)&&!STUDY_BOOKS[b])await loadRest();
     const verses=txt.c[c-1];
     const st=studyFor(b,c);
@@ -546,7 +562,7 @@ async function renderGuide(b,c,v){
   const m=$('#view'); m.innerHTML='<div class="loading">جارٍ التحميل…</div>';
   window.scrollTo(0,0);
   try{
-    const [txt]=await Promise.all([loadText(b),loadStudy()]);
+    const [txt]=await Promise.all([loadText(b),loadStudyFor(b,c)]);
     if(!studyFor(b,c)&&!STUDY_BOOKS[b])await loadRest();
     const verses=txt.c[c-1];
     const st=studyFor(b,c);
@@ -737,7 +753,7 @@ async function renderVerse(b,c,v){
   const m=$('#view'); m.innerHTML='<div class="loading">جارٍ التحميل…</div>';
   window.scrollTo(0,0);
   try{
-    const [txt]=await Promise.all([loadText(b),loadStudy()]);
+    const [txt]=await Promise.all([loadText(b),loadStudyFor(b,c)]);
     if(!studyFor(b,c)&&!STUDY_BOOKS[b])await loadRest();
     const verses=txt.c[c-1], t=verses[v-1];
     if(!t){m.innerHTML='<div class="card">الآية مش موجودة.</div>';return;}
