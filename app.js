@@ -264,9 +264,9 @@ function linksForVerse(st,v,b,c){
 function pager(pages){
   const wrap=el('div','vpager');
   const bar=el('div','vpbar');
-  bar.innerHTML=`<button class="vpnav" data-d="1" aria-label="السابق">›</button>
+  bar.innerHTML=`<button class="vpnav" data-d="-1" aria-label="السابق">›</button>
     <div class="vpinfo"><div class="vptitle"></div><div class="vpcount"></div></div>
-    <button class="vpnav" data-d="-1" aria-label="التالي">‹</button>`;
+    <button class="vpnav" data-d="1" aria-label="التالي">‹</button>`;
   wrap.appendChild(bar);
   const win=el('div','vpwin');
   const track=el('div','vptrack');
