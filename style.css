@@ -267,3 +267,6 @@ nav.tabs button .ic{display:grid;place-items:center;height:24px}
 .card.reading{box-shadow:inset 0 0 0 2px rgba(31,77,58,.3)}
 .gaudio-note{margin-top:6px}
 @media(max-width:400px){.brand{font-size:1.14em}}
+.gnav-space{height:84px}
+.kw{border-radius:3px;transition:background-color .12s linear}
+.kw.on{background:#fdf0b8;box-shadow:0 0 0 1px #f7e79a inset}
