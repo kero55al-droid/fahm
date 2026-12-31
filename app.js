@@ -430,16 +430,27 @@ async function renderAsk(){
 
 /* ===== guided walkthrough (اشرحلي) ===== */
 /* ---------- narration audio (pre-generated clips: audio/<book>/<chapter>/<verse>.mp3) ---------- */
-const AUD={on:false,el:null,b:0,c:0,v:0,missing:false};
+const AUD={on:false,el:null,b:0,c:0,v:0,missing:false,tok:0};
+function audEl(){
+  if(!AUD.el){
+    const a=document.createElement('audio');
+    a.id='narration'; a.preload='auto'; a.style.display='none';
+    document.body.appendChild(a); AUD.el=a;
+  }
+  return AUD.el;
+}
 function audUrl(b,c,v){ return `audio/${b}/${c}/${v}.mp3`; }
 function stopAud(){
-  if(AUD.el){ try{AUD.el.pause();}catch(e){} AUD.el=null; }
+  AUD.tok++;
   AUD.on=false;
+  const a=AUD.el;
+  if(a){ try{a.pause();}catch(e){} try{a.removeAttribute('src');a.load();}catch(e){} }
+  if(typeof karStop==='function')karStop();
   document.querySelectorAll('.reading').forEach(n=>n.classList.remove('reading'));
   const btn=document.querySelector('.gspeak'); if(btn) btn.textContent='▶ استمع';
 }
 /* ---------- word-level highlight driven by the clip's timings ---------- */
-const KAR={on:false,raf:0,words:[],spans:[],idx:-1,verseEl:null,expEl:null};
+const KAR={on:false,raf:0,words:[],spans:[],idx:-1};
 function karStop(){
   KAR.on=false;
   if(KAR.raf)cancelAnimationFrame(KAR.raf);
@@ -466,9 +477,8 @@ function karWrap(container,fromIdx){
 }
 function karStart(words,verseEl,expEl,audio){
   karStop();
-  KAR.on=true;KAR.words=words;KAR.verseEl=verseEl;KAR.expEl=expEl;
+  KAR.on=true;KAR.words=words;
   const vWords=words.filter(w=>w.part==='v');
-  const eWords=words.filter(w=>w.part==='e');
   KAR.spans=[...karWrap(verseEl,0),...karWrap(expEl,vWords.length)];
   const tick=()=>{
     if(!KAR.on)return;
@@ -496,25 +506,29 @@ async function karLoad(b,c,v){
 }
 
 function playVerse(b,c,v,verseEl,expEl){
-  const a=new Audio(audUrl(b,c,v));
-  AUD.el=a; AUD.on=true; AUD.b=b; AUD.c=c; AUD.v=v;
+  const a=audEl();
+  const tok=++AUD.tok;
+  try{a.pause();}catch(e){}
+  karStop();
+  a.src=audUrl(b,c,v); a.currentTime=0;
+  AUD.on=true; AUD.b=b; AUD.c=c; AUD.v=v;
   document.querySelectorAll('.reading').forEach(n=>n.classList.remove('reading'));
   if(verseEl) verseEl.classList.add('reading');
-  a.onended=()=>{ if(!AUD.on) return;
+  a.onended=()=>{ if(tok!==AUD.tok)return; karStop();
     if(verseEl) verseEl.classList.remove('reading');
     if(expEl) expEl.classList.add('reading');
   };
-  a.onerror=()=>{ AUD.missing=true; AUD.on=false; const btn=document.querySelector('.gspeak'); if(btn) btn.textContent='▶ استمع';
-    const n=document.querySelector('#view .gaudio-note');
-    if(n) n.textContent='الصوت بتاع الأصحاح ده لسه ما اتعملش.';
+  a.onerror=()=>{ if(tok!==AUD.tok)return; AUD.missing=true; AUD.on=false;
+    const btn=document.querySelector('.gspeak'); if(btn) btn.textContent='▶ استمع';
+    const n=document.querySelector('#view .gaudio-note'); if(n) n.textContent='الصوت بتاع الأصحاح ده لسه ما اتعملش.';
   };
   karLoad(b,c,v).then(words=>{
-    if(!words||!AUD.on||AUD.el!==a)return;
-    karStart(words,verseEl,expEl,a);
+    if(tok!==AUD.tok)return;
+    if(words) karStart(words,verseEl,expEl,a);
   });
-  a.addEventListener('ended',()=>karStop());
-  a.addEventListener('pause',()=>{ if(a.paused&&KAR.on)KAR.on=false; });
-  a.play().catch(()=>{ AUD.missing=true; AUD.on=false; });
+  const pr=a.play();
+  if(pr&&pr.catch)pr.catch(()=>{ if(tok!==AUD.tok)return; AUD.missing=true; AUD.on=false;
+    const btn=document.querySelector('.gspeak'); if(btn) btn.textContent='▶ استمع'; });
   return a;
 }
 
