@@ -29,12 +29,31 @@ const STUDY_BOOKS={42:'يوحنا',56:'فليمون'};
 const STUDY_COVER={42:13,56:1};
 
 /* ===== state & storage ===== */
-const LS={notes:'fahm.notes.v1',flags:'fahm.flags.v1',pos:'fahm.pos.v1'};
+const LS={notes:'fahm.notes.v1',flags:'fahm.flags.v1',pos:'fahm.pos.v1',colors:'fahm.colors.v1',fs:'fahm.fs.v1'};
 const store={
   notes:JSON.parse(localStorage.getItem(LS.notes)||'{}'),
   flags:JSON.parse(localStorage.getItem(LS.flags)||'{}'),
-  save(){try{localStorage.setItem(LS.notes,JSON.stringify(this.notes));localStorage.setItem(LS.flags,JSON.stringify(this.flags));}catch(e){}}
+  colors:JSON.parse(localStorage.getItem(LS.colors)||'{}'),
+  fs:Math.min(1.6,Math.max(0.85,+(localStorage.getItem(LS.fs)||1)||1)),
+  save(){try{localStorage.setItem(LS.notes,JSON.stringify(this.notes));localStorage.setItem(LS.flags,JSON.stringify(this.flags));localStorage.setItem(LS.colors,JSON.stringify(this.colors));}catch(e){}},
+  saveFs(){try{localStorage.setItem(LS.fs,String(this.fs));}catch(e){}}
 };
+const COLORS=[
+  {id:'y',name:'أصفر',tint:'rgba(246,206,84,.42)'},
+  {id:'g',name:'أخضر',tint:'rgba(122,192,132,.38)'},
+  {id:'b',name:'أزرق',tint:'rgba(112,166,226,.36)'},
+  {id:'p',name:'وردي',tint:'rgba(226,142,172,.34)'},
+  {id:'o',name:'برتقالي',tint:'rgba(240,162,92,.34)'},
+  {id:'v',name:'بنفسجي',tint:'rgba(162,138,216,.32)'}
+];
+const tintOf=id=>{const c=COLORS.find(x=>x.id===id);return c?c.tint:'';};
+function applyFont(){document.documentElement.style.setProperty('--fs',String(store.fs));}
+function bumpFont(d){
+  const before=store.fs;
+  store.fs=Math.min(1.6,Math.max(0.85,Math.round((store.fs+d)*100)/100));
+  store.saveFs();applyFont();
+  if(store.fs===before)toast(d>0?'الخط بأكبر حجم':'الخط بأصغر حجم');
+}
 const state={tab:'bible',mode:'home',b:null,c:null,ot:'nt',scrollV:null};
 const cache={text:{},study:null,rest:null,vis:null};
 
@@ -79,6 +98,7 @@ function parseHash(){
   if(p[0]==='notes')return{tab:'notes',mode:'notes'};
   if(p[0]==='b'&&p[1]!=null){
     const b=+p[1];
+    if(p[3]!=null)return{tab:'bible',mode:'verse',b,c:+p[2],v:+p[3]};
     if(p[2]!=null)return{tab:'bible',mode:'chapter',b,c:+p[2]};
     return{tab:'bible',mode:'chapters',b};
   }
@@ -92,6 +112,7 @@ async function route(){
   if(s.mode==='home')return renderHome();
   if(s.mode==='chapters')return renderChapters(s.b);
   if(s.mode==='chapter')return renderChapter(s.b,s.c);
+  if(s.mode==='verse')return renderVerse(s.b,s.c,s.v);
 }
 
 /* ===== header ===== */
@@ -104,9 +125,22 @@ function setHeader(title,sub,back){
   if(back){bb.style.display='grid';bb.onclick=()=>history.back();}else{bb.style.display='none';}
 }
 
+function fontButtons(){
+  let g=document.getElementById('fontctl');
+  if(!g){
+    g=el('div','fontctl');g.id='fontctl';
+    g.innerHTML='<button aria-label="تكبير الخط">أ<span class="pm">+</span></button><button aria-label="تصغير الخط">أ<span class="pm">−</span></button>';
+    document.querySelector('header .hrow').appendChild(g);
+    const bs=g.querySelectorAll('button');
+    bs[0].onclick=()=>bumpFont(.08);bs[1].onclick=()=>bumpFont(-.08);
+  }
+  g.style.display='flex';
+}
+function hideFont(){const g=document.getElementById('fontctl');if(g)g.style.display='none';}
+
 /* ===== home ===== */
 function renderHome(){
-  setHeader('الكتاب المقدس','');
+  setHeader('الكتاب المقدس','');hideFont();
   const m=$('#view'); m.innerHTML='';
   const hero=el('div','hero');
   hero.innerHTML=`<h2>دراسة الكتاب المقدس</h2><p>كل أصحاح: النص، الشرح، معاني الكلمات، الخلفية التاريخية، وربط الأحداث.</p>`;
@@ -133,7 +167,7 @@ function renderHome(){
 
 /* ===== chapters ===== */
 function renderChapters(b){
-  setHeader(BOOKS[b].n,'',true);
+  setHeader(BOOKS[b].n,'',true);hideFont();
   const m=$('#view'); m.innerHTML='';
   const crumb=el('div','crumb',`<button onclick="go('#/')">كل الأسفار</button><span>›</span><span>${esc(BOOKS[b].n)}</span>`);
   m.appendChild(crumb);
@@ -151,6 +185,7 @@ function renderChapters(b){
 /* ===== chapter ===== */
 async function renderChapter(b,c){
   setHeader(`${BOOKS[b].n} ${ar(c)}`,'',true);
+  fontButtons();
   const m=$('#view'); m.innerHTML='<div class="loading">جارٍ التحميل…</div>';
   window.scrollTo(0,0);
   try{
@@ -158,44 +193,10 @@ async function renderChapter(b,c){
     if(!studyFor(b,c)&&!STUDY_BOOKS[b])await loadRest();
     const verses=txt.c[c-1];
     const st=studyFor(b,c);
-    const rs=restFor(b,c);
     m.innerHTML='';
-    const head=el('div','ch-head',`<div class="bk">${esc(BOOKS[b].n)}</div><h1>${esc(st?st.t:BOOKS[b].n+' '+ar(c))}</h1>
-      <div class="meta">${ar(verses.length)} آية${st?' · شرح كامل':' · شرح مبسط'}</div>`);
-    m.appendChild(head);
-
-    // section nav
-    const nav=el('div','sectionnav');
-    const add=(id,label)=>{const bt=el('button','',label);bt.onclick=()=>{const t=document.getElementById(id);if(t)window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-58,behavior:'smooth'});};nav.appendChild(bt);};
-    add('s-text','النص'); if(st||rs)add('s-exp','الشرح');
-    if(st&&st.w&&st.w.length)add('s-words','معاني الكلمات');
-    if((st&&st.h)||(rs&&rs.h))add('s-hist','الخلفية التاريخية');
-    if((st&&st.l&&st.l.length)||(rs&&rs.r&&rs.r.length))add('s-links','ربط الأحداث');
-    if(st&&st.v&&st.v.length)add('s-vis','وسائل الإيضاح');
-    m.appendChild(nav);
-
+    m.appendChild(el('div','ch-head',`<div class="bk">${esc(BOOKS[b].n)}</div><h1>${esc(st?st.t:BOOKS[b].n+' '+ar(c))}</h1>
+      <div class="meta">${ar(verses.length)} آية${st?' · اضغط على الآية تشوف شرحها':' · شرح مبسط'}</div>`));
     m.appendChild(textCard(b,c,verses));
-
-    if(st){
-      m.appendChild(expCard(st));
-      if(st.w&&st.w.length)m.appendChild(wordsCard(st.w));
-      if(st.h)m.appendChild(histCard(st.h));
-      if(st.l&&st.l.length)m.appendChild(linksCard(st.l));
-      if(st.v&&st.v.length)m.appendChild(visCard(st.v));
-    }else if(rs){
-      m.appendChild(expCard({e:rs.e}));
-      if(rs.h)m.appendChild(histCard(rs.h));
-      if(rs.r&&rs.r.length)m.appendChild(linksCard(rs.r.map(x=>({k:'ربط',r:[[x.b,x.c+1,x.v1,x.v2||x.v1]],n:''}))));
-      const p=el('div','card');
-      p.innerHTML=`<div class="pending"><b>لسه بنجهّز السفر ده بالكامل.</b> معاني الكلمات ووسائل الإيضاح بتتضاف سفر سفر. النص والشرح والخلفية وربط الأحداث موجودين.</div>`;
-      m.appendChild(p);
-    }else{
-      const p=el('div','card');
-      p.innerHTML=`<div class="pending"><b>الأصحاح ده لسه قيد الإعداد.</b> النص موجود كامل، والشرح والخلفية وربط الأحداث بييجوا ورا بعض.</div>`;
-      m.appendChild(p);
-    }
-
-    // prev/next
     const pn=el('div','row');pn.style.marginTop='4px';
     if(c>1){const a=el('button','btn-ghost','→ الأصحاح السابق');a.onclick=()=>go(`#/b/${b}/${c-1}`);pn.appendChild(a);}
     if(c<BOOKS[b].c){const a=el('button','btn-ghost','الأصحاح التالي ←');a.style.marginInlineStart='auto';a.onclick=()=>go(`#/b/${b}/${c+1}`);pn.appendChild(a);}
@@ -220,15 +221,171 @@ function textCard(b,c,verses){
     d.dataset.v=v;
     if(store.flags[key])d.classList.add('flag');
     if(store.notes[key])d.classList.add('hasnote');
-    const note=store.notes[key];
-    d.innerHTML=`<span class="n">${ar(v)}</span><span class="t">${esc(t)}</span>${store.flags[key]?'<span class="pin">●</span>':''}`;
-    d.querySelector('.t').onclick=()=>openSheet(b,c,v,t);
+    const tint=tintOf(store.colors[key]);
+    if(tint)d.style.background=tint;
+    d.innerHTML=`<span class="n">${ar(v)}</span><span class="t">${esc(t)}</span>${store.flags[key]?'<span class="pin">●</span>':''}${store.notes[key]?'<span class="pin note">✎</span>':''}`;
+    d.onclick=()=>go(`#/b/${b}/${c}/${v}`);
     box.appendChild(d);
-    if(note){const n=el('div','vnotes',esc(note));box.appendChild(n);}
   });
   card.appendChild(box);
   return card;
 }
+
+/* ===== verse view ===== */
+const arNum=s=>{const m=String(s||'').replace(/[٠-٩]/g,d=>AR.indexOf(d)).match(/\d+/g);return m?m.map(Number):[];};
+function sectionFor(st,v){
+  if(!st||!st.sections)return null;
+  for(const sec of st.sections){
+    const n=arNum(sec.r);
+    if(!n.length)continue;
+    const a=n[0],b=n[1]!=null?n[1]:n[0];
+    if(v>=a&&v<=b)return sec;
+  }
+  return null;
+}
+function wordsForVerse(st,t){
+  if(!st||!st.w)return [];
+  const txt=String(t||'');
+  return st.w.filter(w=>{
+    const base=String(w.w||'').split(/[\/،,(]/).map(x=>x.trim()).filter(Boolean);
+    return base.some(x=>x.length>2&&txt.includes(x));
+  });
+}
+function linksForVerse(st,v,b,c){
+  if(!st||!st.l)return [];
+  const hit=st.l.filter(l=>{
+    const r=(l.r||[])[0]; if(!r)return false;
+    const v1=r[2],v2=r[3]!=null?r[3]:r[2];
+    return r[0]===b&&r[1]===c&&v>=v1&&v<=v2;
+  });
+  return hit.length?hit:st.l;
+}
+
+async function renderVerse(b,c,v){
+  setHeader(`${BOOKS[b].n} ${ar(c)}:${ar(v)}`,'',true);
+  fontButtons();
+  const m=$('#view'); m.innerHTML='<div class="loading">جارٍ التحميل…</div>';
+  window.scrollTo(0,0);
+  try{
+    const [txt]=await Promise.all([loadText(b),loadStudy()]);
+    if(!studyFor(b,c)&&!STUDY_BOOKS[b])await loadRest();
+    const verses=txt.c[c-1], t=verses[v-1];
+    if(!t){m.innerHTML='<div class="card">الآية مش موجودة.</div>';return;}
+    const st=studyFor(b,c), rs=restFor(b,c), key=`${b}:${c}:${v}`;
+    m.innerHTML='';
+    m.appendChild(el('div','ch-head',`<div class="bk">${esc(BOOKS[b].n)} ${ar(c)}</div><h1>الآية ${ar(v)}</h1>${st?`<div class="meta">${esc(st.t)}</div>`:''}`));
+
+    // verse + actions
+    const card=el('div','card vcard');
+    const vt=el('div','vtext');
+    vt.innerHTML=`<span class="n">${ar(v)}</span><span class="t">${esc(t)}</span>`;
+    const tint=tintOf(store.colors[key]);
+    if(tint)vt.style.background=tint;
+    card.appendChild(vt);
+
+    const acts=el('div','vacts');
+    const mk=(id,label,icon)=>{const bt=el('button','vact',`<span class="ic">${icon}</span>${label}`);bt.dataset.a=id;acts.appendChild(bt);return bt;};
+    const bFlag=mk('flag',store.flags[key]?'مش فاهمها ✓':'علّم إنها مش فاهمها',I.flag);
+    const bNote=mk('note',store.notes[key]?'تعديل الملاحظة':'إضافة ملاحظة',I.pencil);
+    const bCopy=mk('copy','نسخ الآية',I.copy);
+    card.appendChild(acts);
+
+    const sw=el('div','swatches');
+    sw.innerHTML=`<span class="swlab">لوّن الآية:</span>`;
+    COLORS.forEach(col=>{
+      const bt=el('button','sw'+(store.colors[key]===col.id?' on':''));
+      bt.style.background=col.tint;bt.title=col.name;
+      bt.onclick=()=>{
+        if(store.colors[key]===col.id)delete store.colors[key];else store.colors[key]=col.id;
+        store.save();renderVerse(b,c,v);
+      };
+      sw.appendChild(bt);
+    });
+    const none=el('button','sw none'+(store.colors[key]?'':' on'),'✕');
+    none.title='بدون لون';
+    none.onclick=()=>{delete store.colors[key];store.save();renderVerse(b,c,v);};
+    sw.appendChild(none);
+    card.appendChild(sw);
+
+    const nb=el('div','notebox');nb.style.display='none';
+    nb.innerHTML=`<textarea id="vnote" placeholder="اكتب ملاحظتك على الآية…"></textarea><div class="row" style="margin-top:8px"><button class="btn" id="vsave">حفظ الملاحظة</button></div>`;
+    card.appendChild(nb);
+    m.appendChild(card);
+
+    bFlag.onclick=()=>{
+      if(store.flags[key])delete store.flags[key];else store.flags[key]=1;
+      store.save();toast(store.flags[key]?'اتعلمت: مش فاهمها':'اتشالت العلامة');renderVerse(b,c,v);
+    };
+    bNote.onclick=()=>{
+      nb.style.display='block';
+      const ta=$('#vnote');ta.value=store.notes[key]||'';ta.focus();
+      $('#vsave').onclick=()=>{
+        const val=ta.value.trim();
+        if(val)store.notes[key]=val;else delete store.notes[key];
+        store.save();toast(val?'اتحفظت الملاحظة':'اتمسحت الملاحظة');renderVerse(b,c,v);
+      };
+    };
+    bCopy.onclick=()=>{
+      const text=`${refLabel(b,c,v)} — ${t}`;
+      navigator.clipboard&&navigator.clipboard.writeText(text).then(()=>toast('اتنسخت')).catch(()=>toast('مش قادر أنسخ'));
+    };
+
+    // explanation
+    const sec=sectionFor(st,v);
+    if(sec){
+      const c2=el('div','card');
+      c2.appendChild(el('div','sec-h','<span class="ic">'+I.exp+'</span><h3>الشرح</h3><span class="tag">'+esc(sec.h)+'</span>'));
+      const bd=el('div','expbody');
+      bd.innerHTML=sec.t.split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('');
+      c2.appendChild(bd);m.appendChild(c2);
+    }else if(st&&st.e){
+      const c2=el('div','card');
+      c2.appendChild(el('div','sec-h','<span class="ic">'+I.exp+'</span><h3>الشرح</h3>'));
+      const bd=el('div','expbody');
+      bd.innerHTML=st.e.split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('');
+      c2.appendChild(bd);m.appendChild(c2);
+    }else if(rs&&rs.e){
+      const c2=el('div','card');
+      c2.appendChild(el('div','sec-h','<span class="ic">'+I.exp+'</span><h3>الشرح</h3>'));
+      const bd=el('div','expbody');
+      bd.innerHTML=rs.e.split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('');
+      c2.appendChild(bd);m.appendChild(c2);
+    }
+
+    // words for this verse
+    const ws=wordsForVerse(st,t);
+    if(ws.length)m.appendChild(wordsCard(ws));
+    else if(st&&st.w&&st.w.length){
+      const c3=el('div','card');
+      c3.appendChild(el('div','sec-h','<span class="ic">'+I.words+'</span><h3>معاني الكلمات</h3>'));
+      c3.appendChild(el('div','small muted','الكلمات المشروحة في الأصحاح ده مش واردة في الآية دي بالحرف.'));
+      const all=el('div','wlist');all.style.marginTop='8px';
+      st.w.forEach(w=>all.appendChild(el('div','witem',`<div><span class="wt">${esc(w.w)}</span>${w.g?`<span class="wg">${esc(w.g)}</span>`:''}</div><div class="wm">${esc(w.m)}</div>`)));
+      c3.appendChild(all);m.appendChild(c3);
+    }
+
+    // history
+    const hist=st&&st.h?st.h:(rs&&rs.h?rs.h:'');
+    if(hist)m.appendChild(histCard(hist));
+
+    // links
+    const ls=linksForVerse(st,v,b,c);
+    if(ls.length)m.appendChild(linksCard(ls));
+    else if(rs&&rs.r&&rs.r.length)m.appendChild(linksCard(rs.r.map(x=>({k:'ربط',r:[[x.b,x.c+1,x.v1,x.v2||x.v1]],n:''}))));
+
+    // visuals
+    if(st&&st.v&&st.v.length)m.appendChild(visCard(st.v));
+
+    // verse nav
+    const pn=el('div','row');pn.style.marginTop='6px';
+    if(v>1){const a=el('button','btn-ghost','→ الآية السابقة');a.onclick=()=>go(`#/b/${b}/${c}/${v-1}`);pn.appendChild(a);}
+    if(v<verses.length){const a=el('button','btn-ghost','الآية التالية ←');a.style.marginInlineStart='auto';a.onclick=()=>go(`#/b/${b}/${c}/${v+1}`);pn.appendChild(a);}
+    m.appendChild(pn);
+  }catch(e){
+    m.innerHTML=`<div class="card"><b>مش قادر أحمّل الآية.</b></div>`;
+  }
+}
+
 function expCard(st){
   const card=el('div','card');card.id='s-exp';
   card.appendChild(el('div','sec-h','<span class="ic">'+I.exp+'</span><h3>الشرح</h3>'));
@@ -341,7 +498,7 @@ function toast(msg){
 
 /* ===== notes tab ===== */
 function renderNotes(){
-  setHeader('ملاحظاتي','');
+  setHeader('ملاحظاتي','');hideFont();
   const m=$('#view');m.innerHTML='';
   const keys=Object.keys(store.notes).concat(Object.keys(store.flags).filter(k=>!store.notes[k]));
   if(!keys.length){
@@ -360,7 +517,7 @@ function renderNotes(){
       const note=store.notes[k];
       btn.innerHTML=`<div class="nh">${refHTML(b,c,v)}${store.flags[k]?' · مش فاهمها':''}</div>`+
         (note?`<div class="nb">${esc(note)}</div>`:'<div class="nb muted small">(آية معلّمة بدون ملاحظة)</div>');
-      btn.onclick=()=>{state.scrollV=v;go(`#/b/${b}/${c}`);};
+      btn.onclick=()=>go(`#/b/${b}/${c}/${v}`);
       m.appendChild(btn);
     });
   });
@@ -380,6 +537,7 @@ function renderNotes(){
 })();
 
 /* ===== boot ===== */
+applyFont();
 window.addEventListener('popstate',route);
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.tab==='notes'?'#/notes':'#/'));
 document.addEventListener('DOMContentLoaded',()=>{route();});
