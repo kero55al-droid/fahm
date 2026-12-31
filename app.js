@@ -26,7 +26,7 @@ const $=s=>document.querySelector(s);
 const NT_START=39;
 const TEXT_FILES=[[0,11,'b1.json'],[12,22,'b2.json'],[23,38,'b3.json'],[39,65,'b4.json']];
 const STUDY_BOOKS={39:'متى',42:'يوحنا',56:'فليمون'};
-const STUDY_COVER={39:12,42:15,56:1};
+const STUDY_COVER={39:13,42:15,56:1};
 
 /* ===== state & storage ===== */
 const LS={notes:'fahm.notes.v1',flags:'fahm.flags.v1',pos:'fahm.pos.v1',colors:'fahm.colors.v1',fs:'fahm.fs.v1'};
