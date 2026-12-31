@@ -26,6 +26,7 @@ const $=s=>document.querySelector(s);
 const NT_START=39;
 const TEXT_FILES=[[0,11,'b1.json'],[12,22,'b2.json'],[23,38,'b3.json'],[39,65,'b4.json']];
 const STUDY_BOOKS={42:'يوحنا',56:'فليمون'};
+const STUDY_COVER={42:12,56:1};
 
 /* ===== state & storage ===== */
 const LS={notes:'fahm.notes.v1',flags:'fahm.flags.v1',pos:'fahm.pos.v1'};
@@ -122,7 +123,7 @@ function renderHome(){
     const b=BOOKS[i];
     const done=!!STUDY_BOOKS[i];
     const btn=el('button','book'+(done?' done':''),
-      `<div><div class="nm">${esc(b.n)}</div><div class="sub">${ar(b.c)} أصحاح${done?' · شرح كامل':''}</div></div>`);
+      `<div><div class="nm">${esc(b.n)}</div><div class="sub">${ar(b.c)} أصحاح${done?(STUDY_COVER[i]>=b.c?' · شرح كامل':' · '+ar(STUDY_COVER[i])+' أصحاح مشروحة'):''}</div></div>`);
     btn.onclick=()=>go(`#/b/${i}`);
     g.appendChild(btn);
   }
