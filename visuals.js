@@ -390,4 +390,37 @@ VIS['paraclete']=()=>svg('0 0 340 236',`
  </g>
 `);
 
+/* ================= JOHN 15 ================= */
+VIS['abide']=()=>svg('0 0 340 220',`
+ <rect width="340" height="220" fill="#fbf7ec"/>
+ <path d="M296 14 C288 70 292 140 296 206" stroke="#8a6a3f" stroke-width="10" fill="none" stroke-linecap="round"/>
+ ${T(282,200,'الكرمة',9.5,'#8b7a58','end')}
+ <path d="M296 70 C250 56 200 62 150 58" stroke="#5f7f52" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <path d="M250 63 C244 48 230 42 218 44" stroke="#5f7f52" stroke-width="3" fill="none"/>
+ <ellipse cx="216" cy="42" rx="12" ry="7" fill="#cfe0c4" stroke="#5f7f52" stroke-width="1.4"/>
+ ${[[196,72],[214,64],[230,74]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#7d5a8c" opacity=".85"/>`).join('')}
+ ${T(176,36,'غصن بيثمر',10,INK)}
+ <path d="M56 168 C92 160 118 166 142 158" stroke="#b9ab90" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <path d="M142 158 l10 4" stroke="#b9ab90" stroke-width="5" stroke-linecap="round"/>
+ <ellipse cx="70" cy="186" rx="12" ry="7" fill="#e6ddc9" stroke="#b9ab90" stroke-width="1.4"/>
+ ${T(96,200,'غصن انقطع فجف',10,'#8b7a58')}
+ ${T(150,118,'«بدوني لا تقدرون أن تفعلوا شيئًا»',9,'#8b7a58')}
+`);
+VIS['friends']=()=>svg('0 0 340 220',`
+ <rect width="340" height="220" fill="#fbf7ec"/>
+ <rect x="178" y="12" width="154" height="34" rx="9" fill="#f4ecd8" stroke="${LINE}"/>
+ ${T(255,34,'عبد',11.5,'#8b7a58')}
+ <rect x="8" y="12" width="154" height="34" rx="9" fill="#eef3ec" stroke="#2c6b4c"/>
+ ${T(85,34,'حبيب',11.5,'#2c6b4c')}
+ ${[['ما يعرفش خطة سيده','يعرف كل ما سمعه من الآب',56],
+    ['أداة بتنفّذ','شريك في الفكر',104],
+    ['بيشتغل خوفًا','بيشتغل محبة',152]]
+   .map(([a,b,y])=>`
+   <rect x="178" y="${y}" width="154" height="40" rx="9" fill="#fbf7ec" stroke="${LINE}" stroke-dasharray="4 4"/>
+   ${T(255,y+25,a,9.5,'#8b7a58')}
+   <rect x="8" y="${y}" width="154" height="40" rx="9" fill="#f7fbf8" stroke="#cfe0d4"/>
+   ${T(85,y+25,b,9.5,INK)}`).join('')}
+ ${T(170,212,'«لا أعود أسميكم عبيدا... لكني قد سميتكم أحباء»',8.5,GOLD)}
+`);
+
 window.VIS=VIS;
