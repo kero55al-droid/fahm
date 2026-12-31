@@ -205,9 +205,10 @@ nav.tabs button .ic{display:grid;place-items:center;height:24px}
 .vpnav{width:34px;height:34px;border-radius:10px;background:#eff4ef;color:var(--green);font-size:1.15em;
   display:grid;place-items:center;flex:0 0 auto}
 .vpnav:active{background:#e2ebe3}
-.vpwin{overflow:hidden;position:relative;margin-top:10px}
-.vptrack{position:relative;width:100%;will-change:transform}
-.vpage{position:absolute;top:0;width:100%;padding-bottom:6px}
+.vpwin{overflow:hidden;position:relative;margin-top:10px;transition:height .2s ease}
+.vptrack{display:flex;flex-direction:row;width:100%;will-change:transform;
+  transition:transform .26s cubic-bezier(.22,.61,.36,1)}
+.vpage{flex:0 0 100%;min-width:100%;padding-bottom:6px;align-self:flex-start}
 .vpage .card{margin:0}
 .vpdots{display:flex;justify-content:center;gap:7px;margin:14px 0 2px}
 .vpdot{width:8px;height:8px;border-radius:50%;background:#d9d2c2;transition:all .18s}
