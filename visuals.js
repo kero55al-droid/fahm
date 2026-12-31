@@ -296,7 +296,7 @@ VIS['seven-signs']=hl=>{
 VIS['i-am']=()=>svg('0 0 340 230',`
  <rect width="340" height="230" fill="#fbf7ec"/>
  ${[['خبز الحياة','٦:٣٥'],['نور العالم','٨:١٢'],['باب الخراف','١٠:٧'],['الراعي الصالح','١٠:١١'],['القيامة والحياة','١١:٢٥'],['الطريق والحق والحياة','١٤:٦'],['الكرمة الحقيقية','١٥:١']]
-   .map((x,i)=>{const col=i%2,row=(i-col)/2;const X=24+col*160,Y=22+row*46;
+   .map((x,i)=>{const col=i%2,row=(i-col)/2;const X=24+(1-col)*160,Y=22+row*46;
    return `<rect x="${X}" y="${Y}" width="140" height="36" rx="10" fill="#eef3ec" stroke="#cfe0d4"/>
    ${T(X+70,Y+16,x[0],10.5,INK)}${T(X+70,Y+30,'يوحنا '+x[1],8.5,GOLD)}`;}).join('')}
  ${T(170,222,'«أنا هو» — سبع إعلانات عن نفسه',9.5,'#8b7a58')}
@@ -357,6 +357,37 @@ VIS['onesimus']=()=>svg('0 0 360 210',`<rect width="360" height="210" fill="#fbf
    ${T(x,54,d[0],9.5,INK)}${T(x,92,d[1],8.5,'#8b7a58')}`;}).join('')}
  ${T(180,140,'الرسالة بترافق الرجوع، مش بتسبقه',10,'#8b7a58')}
  ${T(180,164,'«لأنه ربما لأجل هذا افترق عنك إلى ساعة، لكي يكون لك إلى الأبد»',9,GOLD)}
+`);
+
+/* ================= JOHN 14 ================= */
+VIS['fathers-house']=()=>svg('0 0 340 240',`
+ <rect width="340" height="240" fill="#fbf7ec"/>
+ <path d="M58 100 l112 -48 112 48" fill="#efe3c6" stroke="${INK}" stroke-width="2.4"/>
+ <rect x="64" y="100" width="212" height="76" fill="#f7f2e4" stroke="${INK}" stroke-width="2.2"/>
+ ${[[76,110],[128,110],[180,110],[232,110],[76,146],[232,146]].map(([x,y])=>
+   `<rect x="${x}" y="${y}" width="40" height="26" rx="4" fill="#eef3ec" stroke="#cfe0d4" stroke-width="1.6"/>`).join('')}
+ <rect x="152" y="142" width="44" height="34" rx="4" fill="#e6d5b0" stroke="${INK}" stroke-width="1.8"/>
+ <circle cx="188" cy="160" r="2" fill="${INK}"/>
+ ${T(170,34,'بيت الآب',11.5,INK)}
+ ${T(238,200,'منازل كثيرة',9.5,GOLD)}
+ <path d="M12 226 C60 222 108 202 150 180" stroke="${GOLD}" stroke-width="2.4" fill="none" stroke-dasharray="6 5"/>
+ ${T(44,236,'الطريق',9.5,GOLD)}
+`);
+VIS['paraclete']=()=>svg('0 0 340 236',`
+ <rect width="340" height="236" fill="#fbf7ec"/>
+ <path d="M132 96 L92 58 M208 96 L248 58 M132 140 L92 180 M208 140 L248 180" stroke="#cfe0d4" stroke-width="2" stroke-dasharray="4 4"/>
+ <circle cx="170" cy="118" r="44" fill="#eef3ec" stroke="#2c6b4c" stroke-width="2"/>
+ ${T(170,112,'المعزي',12,INK)}${T(170,130,'باراكليتوس',9,GOLD)}
+ <g>
+  <rect x="8" y="16" width="144" height="42" rx="10" fill="#f4ecd8" stroke="${LINE}"/>
+  ${T(80,36,'يعلّمكم كل شيء',10.5,INK)}${T(80,52,'يوحنا ١٤:٢٦',8.5,GOLD)}
+  <rect x="188" y="16" width="144" height="42" rx="10" fill="#f4ecd8" stroke="${LINE}"/>
+  ${T(260,36,'يذكّركم بكل ما قلته',10.5,INK)}${T(260,52,'يوحنا ١٤:٢٦',8.5,GOLD)}
+  <rect x="8" y="180" width="144" height="42" rx="10" fill="#f4ecd8" stroke="${LINE}"/>
+  ${T(80,200,'يمكث معكم إلى الأبد',10.5,INK)}${T(80,216,'يوحنا ١٤:١٦',8.5,GOLD)}
+  <rect x="188" y="180" width="144" height="42" rx="10" fill="#f4ecd8" stroke="${LINE}"/>
+  ${T(260,200,'يشهد لي',10.5,INK)}${T(260,216,'يوحنا ١٥:٢٦',8.5,GOLD)}
+ </g>
 `);
 
 window.VIS=VIS;
