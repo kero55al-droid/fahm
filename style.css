@@ -213,3 +213,23 @@ nav.tabs button .ic{display:grid;place-items:center;height:24px}
 .vpdots{display:flex;justify-content:center;gap:7px;margin:14px 0 2px}
 .vpdot{width:8px;height:8px;border-radius:50%;background:#d9d2c2;transition:all .18s}
 .vpdot.on{background:var(--green);width:20px;border-radius:6px}
+
+/* ===== guided walkthrough (اشرحلي) ===== */
+.guide-start{display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 10px;padding:13px 14px;
+  border-radius:14px;background:#e9f2ec;border:1px solid #cfe0d4;color:var(--green);
+  font-weight:700;font-size:1.02em;text-align:start}
+.guide-start .ic{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#fffdf8}
+.guide-start .gsub{margin-inline-start:auto;font-weight:500;font-size:.78em;color:#6f7f74}
+.guide-start:active{background:#dfeade}
+.guidebar{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px 12px;margin-bottom:10px}
+.gline{display:flex;align-items:baseline;gap:10px}
+.gline .gt{font-weight:700;color:var(--green);font-size:.95em;white-space:nowrap}
+.gline .gs{font-size:.78em;color:#8b7a58;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gprog{height:5px;border-radius:99px;background:#eee6d3;margin-top:9px;overflow:hidden}
+.gprog i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .25s ease}
+.gcard{padding:16px 16px 14px}
+.gv{font-size:calc(1.12em * var(--fs,1));line-height:2}
+.gv .n{display:inline-flex;align-items:center;justify-content:center;min-width:1.45em;height:1.45em;border-radius:50%;
+  background:#e9f2ec;color:var(--green);font-size:.62em;font-weight:700;margin-inline-end:.4em;vertical-align:middle}
+.btn-main{background:var(--green);color:#fffdf8;padding:11px 16px;border-radius:12px;font-weight:700}
+.btn-main:active{filter:brightness(.94)}
