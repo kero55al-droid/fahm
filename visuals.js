@@ -74,8 +74,8 @@ VIS['paul-world']=hl=>svg('0 0 400 280',`
  ${city(345,240,'jerusalem','أورشليم',hl,-6,16)}
  <path d="M105 65 C160 70 260 100 320 143" fill="none" stroke="${RED}" stroke-width="2" stroke-dasharray="6 5"/>
  <path d="M318 150 C300 170 200 120 150 145" fill="none" stroke="${RED}" stroke-width="1.4" stroke-dasharray="2 4" opacity=".5"/>
- ${T(205,84,'أنسيمس هرب',10,RED)}
- ${T(205,99,'ورجّعه بولس مع خطاب',10,RED)}
+ <text x="205" y="84" font-size="10" fill="${RED}" text-anchor="middle" font-family="'SF Arabic','Segoe UI',Tahoma,sans-serif" font-weight="700" paint-order="stroke" stroke="#fbf7ec" stroke-width="4">أنسيمس هرب</text>
+ <text x="205" y="99" font-size="10" fill="${RED}" text-anchor="middle" font-family="'SF Arabic','Segoe UI',Tahoma,sans-serif" font-weight="700" paint-order="stroke" stroke="#fbf7ec" stroke-width="4">ورجّعه بولس مع خطاب</text>
  <rect x="6" y="258" width="388" height="20" fill="#fffdf8" opacity=".8"/>
  ${T(200,272,'كولوسي في وادي ليكس — روما عاصمة الإمبراطورية',9,'#8b7a58')}
 `);
@@ -320,7 +320,7 @@ VIS['structure']=()=>svg('0 0 340 200',`
 
 /* ================= TIMELINES ================= */
 VIS['feasts']=hl=>{
- const items=[['passover1','الفصح','٢:١٣'],['unnamed','عيد غير محدد','٥:١'],['passover2','الفصح','٦:٤'],['tabernacles','المظال','٧:٢'],['dedication','التجديد','١٠:٢٢'],['passover3','الفصح الأخير','١١:٥٥']];
+ const items=[['passover1','الفصح','٢:١٣'],['unnamed','عيد غير محدد','٥:١'],['passover2','الفصح','٦:٤'],['tabernacles','المظال','٧:٢'],['dedication','التجديد','١٠:٢٢'],['passover3','الفصح الأخير','١١:٥٥']].reverse();
  return svg('0 0 360 190',`<rect width="360" height="190" fill="#fbf7ec"/>
  <path d="M30 96 H330" stroke="${LINE}" stroke-width="3"/>
  ${items.map((it,i)=>{
@@ -335,7 +335,7 @@ VIS['feasts']=hl=>{
 };
 VIS['passion-week']=()=>svg('0 0 360 210',`<rect width="360" height="210" fill="#fbf7ec"/>
  <path d="M28 60 H332" stroke="${LINE}" stroke-width="3"/>
- ${[['الأحد','الدخول'],['الاثنين','الهيكل'],['الثلاثاء','الأسئلة'],['الأربعاء','بيت عنيا'],['الخميس','العشاء'],['الجمعة','الصليب'],['السبت','القبر'],['الأحد','القيامة']]
+ ${[['الأحد','الدخول'],['الاثنين','الهيكل'],['الثلاثاء','الأسئلة'],['الأربعاء','بيت عنيا'],['الخميس','العشاء'],['الجمعة','الصليب'],['السبت','القبر'],['الأحد','القيامة']].reverse()
   .map((d,i)=>{const x=32+i*43;
    return `<circle cx="${x}" cy="60" r="5.5" fill="${i===7?'#2c6b4c':GOLD}" stroke="#fffdf8" stroke-width="1.6"/>
    ${T(x,46,d[0],8.5,INK)}${T(x,84,d[1],8.5,'#8b7a58')}`;}).join('')}
@@ -344,7 +344,7 @@ VIS['passion-week']=()=>svg('0 0 360 210',`<rect width="360" height="210" fill="
 `);
 VIS['onesimus']=()=>svg('0 0 360 210',`<rect width="360" height="210" fill="#fbf7ec"/>
  <path d="M24 70 H336" stroke="${LINE}" stroke-width="3"/>
- ${[['كولوسي','عبد عند فليمون'],['الهروب','خسارة وظلم'],['روما','قابل بولس وآمن'],['الرجوع','مع تيخيكس والرسالة'],['بيت فليمون','الرسالة تُقرأ']]
+ ${[['كولوسي','عبد عند فليمون'],['الهروب','خسارة وظلم'],['روما','قابل بولس وآمن'],['الرجوع','مع تيخيكس والرسالة'],['بيت فليمون','الرسالة تُقرأ']].reverse()
   .map((d,i)=>{const x=44+i*68;
    return `<circle cx="${x}" cy="70" r="7" fill="${i===3?'#2c6b4c':GOLD}" stroke="#fffdf8" stroke-width="2"/>
    ${T(x,54,d[0],9.5,INK)}${T(x,92,d[1],8.5,'#8b7a58')}`;}).join('')}
