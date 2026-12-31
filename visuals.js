@@ -133,13 +133,23 @@ VIS['lamb']=()=>frame(`
  ${T(150,178,'حمل الله الذي يرفع خطية العالم',10,'#8b7a58')}
 `);
 VIS['dove']=()=>frame(`
- <path d="M150 52 v34" stroke="${GOLD}" stroke-width="2" stroke-dasharray="3 4"/>
- <path d="M150 86 c-26 6 -44 26 -46 46 20 -6 34 -2 46 10 12 -12 26 -16 46 -10 -2 -20 -20 -40 -46 -46 z" fill="#f7f2e4" stroke="${INK}" stroke-width="2.4"/>
- <circle cx="150" cy="80" r="7" fill="#f7f2e4" stroke="${INK}" stroke-width="2.2"/>
- <path d="M158 80 l10 3 -10 3" fill="${GOLD}"/>
- <path d="M104 96 l-22 -10 M196 96 l22 -10" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>
- <path d="M120 140 c10 10 50 10 60 0" stroke="${INK}" stroke-width="2" fill="none"/>
- ${T(150,178,'الروح نازل مثل حمامة',10,'#8b7a58')}
+ <path d="M112 44 v26" stroke="${GOLD}" stroke-width="2" stroke-dasharray="3 4"/>
+ <path d="M112 70 l-5 8 9 4 4 -9 z" fill="${GOLD}"/>
+ <!-- body -->
+ <path d="M118 92 C136 84 168 84 190 96 C206 105 214 112 222 118 C206 116 190 118 176 122 C154 128 132 122 120 112 Z" fill="#fbf6e8" stroke="${INK}" stroke-width="2.2"/>
+ <!-- far wing -->
+ <path d="M150 92 C160 70 178 60 198 60 C186 70 178 82 174 94 Z" fill="#efe6cf" stroke="${INK}" stroke-width="1.8"/>
+ <!-- near wing, swept -->
+ <path d="M132 96 C146 66 176 48 208 46 C196 62 186 78 180 96 C168 104 148 104 132 96 Z" fill="#fdfbf3" stroke="${INK}" stroke-width="2.2"/>
+ <!-- head -->
+ <circle cx="114" cy="88" r="10" fill="#fdfbf3" stroke="${INK}" stroke-width="2.2"/>
+ <path d="M104 88 l-12 4 12 5 z" fill="${GOLD}"/>
+ <circle cx="110" cy="85" r="1.7" fill="${INK}"/>
+ <!-- tail -->
+ <path d="M222 118 l18 -6 -4 10 12 2 -26 8 z" fill="#efe6cf" stroke="${INK}" stroke-width="1.8"/>
+ <!-- feet -->
+ <path d="M150 124 l-3 8 M164 124 l3 8" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>
+ ${T(150,164,'الروح نازل مثل حمامة',10,'#8b7a58')}
 `);
 VIS['water-jars']=()=>frame(`
  ${[0,1,2,3,4,5].map(i=>{
@@ -348,6 +358,41 @@ VIS['structure']=()=>svg('0 0 340 200',`
  ${T(170,102,'كتاب الآيات: سبع آيات',11,INK)}${T(170,119,'يوحنا ١:١٩ – ١٢:٥٠',9,GOLD)}
  <rect x="18" y="138" width="304" height="46" rx="10" fill="#f0e9f0" stroke="#dccfdc"/>
  ${T(170,158,'كتاب المجد: الآلام والقيامة',11,INK)}${T(170,175,'يوحنا ١٣ – ٢١',9,GOLD)}
+`);
+
+VIS['two-houses']=()=>svg('0 0 340 300',`
+ <rect width="340" height="300" fill="#fbf7ec"/>
+ <!-- rain -->
+ ${Array.from({length:14}).map((_,i)=>{const x=14+i*23;return `<path d="M${x} 14 l-4 12" stroke="#a8c6cc" stroke-width="2" stroke-linecap="round"/>`;}).join('')}
+ <!-- panel divider -->
+ <path d="M170 34 V236" stroke="${LINE}" stroke-width="1.4" stroke-dasharray="5 6"/>
+ <!-- LEFT: rock -->
+ <rect x="10" y="40" width="150" height="196" rx="10" fill="#fdfbf3" stroke="${LINE}"/>
+ <rect x="34" y="150" width="102" height="16" fill="#e6e0cf" stroke="${INK}" stroke-width="1.8"/>
+ <path d="M34 166 h102 v70 h-102 z" fill="#efe8d6" stroke="${INK}" stroke-width="1.6"/>
+ <path d="M34 186 h102 M34 206 h102" stroke="${LINE}" stroke-width="1"/>
+ ${Array.from({length:6}).map((_,i)=>`<path d="M${40+i*17} 210 l12 22" stroke="#d9c9a6" stroke-width="1.4"/>`).join('')}
+ ${T(85,228,'الصخر',9.5,'#8b7a58')}
+ <rect x="46" y="100" width="78" height="50" fill="#f7f2e4" stroke="${INK}" stroke-width="2"/>
+ <path d="M38 100 L85 72 L132 100 Z" fill="#e9dcc0" stroke="${INK}" stroke-width="2"/>
+ <rect x="72" y="124" width="18" height="26" fill="#d9c9a6" stroke="${INK}" stroke-width="1.4"/>
+ <rect x="98" y="112" width="16" height="14" fill="#cfe4e8" stroke="${INK}" stroke-width="1.2"/>
+ <!-- RIGHT: sand / wadi -->
+ <rect x="180" y="40" width="150" height="196" rx="10" fill="#fdfbf3" stroke="${LINE}"/>
+ <path d="M196 166 h118 v70 h-118 z" fill="#f6ecd2" stroke="#d9c9a6" stroke-width="1.4"/>
+ ${Array.from({length:8}).map((_,i)=>`<circle cx="${206+i*15}" cy="${186+(i%3)*14}" r="1.7" fill="#cdbd9a"/>`).join('')}
+ ${T(255,228,'الرمل / مجرى السيل',9.5,'#8b7a58')}
+ <rect x="216" y="100" width="78" height="50" fill="#f7f2e4" stroke="${INK}" stroke-width="2"/>
+ <path d="M208 100 L255 72 L302 100 Z" fill="#e9dcc0" stroke="${INK}" stroke-width="2"/>
+ <rect x="242" y="124" width="18" height="26" fill="#d9c9a6" stroke="${INK}" stroke-width="1.4"/>
+ <rect x="268" y="112" width="16" height="14" fill="#cfe4e8" stroke="${INK}" stroke-width="1.2"/>
+ <path d="M250 150 l8 12 -10 10 8 14" fill="none" stroke="${RED}" stroke-width="2.2"/>
+ <path d="M196 186 C226 176 258 194 314 180" fill="none" stroke="#8fb9c4" stroke-width="5" opacity=".85"/>
+ ${T(255,164,'الأساس انكسر',9,'#8f3f33')}
+ ${T(85,262,'سمع الكلام وعمل',9.5,INK)}
+ ${T(255,262,'سمع وما عملش',9.5,INK)}
+ <rect x="6" y="272" width="328" height="24" fill="#fffdf8" opacity=".9"/>
+ ${T(170,288,'نفس المطر على البيتين، والفرق في الأساس',9,'#8b7a58')}
 `);
 
 /* ================= TIMELINES ================= */
