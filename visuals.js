@@ -395,6 +395,24 @@ VIS['two-houses']=()=>svg('0 0 340 300',`
  ${T(170,288,'نفس المطر على البيتين، والفرق في الأساس',9,'#8b7a58')}
 `);
 
+VIS['twelve-names']=()=>svg('0 0 340 300',`
+ <rect width="340" height="300" fill="#fbf7ec"/>
+ <rect x="236" y="16" width="104" height="56" rx="10" fill="#fdfbf3" stroke="${LINE}" stroke-width="1.4"/><text x="288" y="40" font-size="10.5" fill="INK" text-anchor="middle" font-weight="700">سمعان</text><text x="288" y="56" font-size="9" fill="#8b7a58" text-anchor="middle">بطرس</text>
+ <rect x="124" y="16" width="104" height="56" rx="10" fill="#fdfbf3" stroke="${LINE}" stroke-width="1.4"/><text x="176" y="40" font-size="10.5" fill="INK" text-anchor="middle" font-weight="700">أندراوس</text><text x="176" y="56" font-size="9" fill="#8b7a58" text-anchor="middle">أخوه</text>
+ <rect x="12" y="16" width="104" height="56" rx="10" fill="#fdfbf3" stroke="${LINE}" stroke-width="1.4"/><text x="64" y="40" font-size="10.5" fill="INK" text-anchor="middle" font-weight="700">يعقوب</text><text x="64" y="56" font-size="9" fill="#8b7a58" text-anchor="middle">بن زبدي</text>
+ <rect x="236" y="80" width="104" height="56" rx="10" fill="#fdfbf3" stroke="${LINE}" stroke-width="1.4"/><text x="288" y="104" font-size="10.5" fill="INK" text-anchor="middle" font-weight="700">يوحنا</text><text x="288" y="120" font-size="9" fill="#8b7a58" text-anchor="middle">أخوه</text>
+ <rect x="124" y="80" width="104" height="56" rx="10" fill="#fdfbf3" stroke="${LINE}" stroke-width="1.4"/><text x="176" y="104" font-size="10.5" fill="INK" text-anchor="middle" font-weight="700">فيلبس</text>
+ <rect x="12" y="80" width="104" height="56" rx="10" fill="#fdfbf3" stroke="${LINE}" stroke-width="1.4"/><text x="64" y="104" font-size="10.5" fill="INK" text-anchor="middle" font-weight="700">برثولماوس</text>
+ <rect x="236" y="144" width="104" height="56" rx="10" fill="#fdfbf3" stroke="${LINE}" stroke-width="1.4"/><text x="288" y="168" font-size="10.5" fill="INK" text-anchor="middle" font-weight="700">توما</text>
+ <rect x="124" y="144" width="104" height="56" rx="10" fill="#fdfbf3" stroke="${LINE}" stroke-width="1.4"/><text x="176" y="168" font-size="10.5" fill="INK" text-anchor="middle" font-weight="700">متى</text><text x="176" y="184" font-size="9" fill="#8b7a58" text-anchor="middle">العشار</text>
+ <rect x="12" y="144" width="104" height="56" rx="10" fill="#fdfbf3" stroke="${LINE}" stroke-width="1.4"/><text x="64" y="168" font-size="10.5" fill="INK" text-anchor="middle" font-weight="700">يعقوب</text><text x="64" y="184" font-size="9" fill="#8b7a58" text-anchor="middle">بن حلفى</text>
+ <rect x="236" y="208" width="104" height="56" rx="10" fill="#fdfbf3" stroke="${LINE}" stroke-width="1.4"/><text x="288" y="232" font-size="10.5" fill="INK" text-anchor="middle" font-weight="700">لباوس</text><text x="288" y="248" font-size="9" fill="#8b7a58" text-anchor="middle">تداوس</text>
+ <rect x="124" y="208" width="104" height="56" rx="10" fill="#fdfbf3" stroke="${LINE}" stroke-width="1.4"/><text x="176" y="232" font-size="10.5" fill="INK" text-anchor="middle" font-weight="700">سمعان</text><text x="176" y="248" font-size="9" fill="#8b7a58" text-anchor="middle">القانوي</text>
+ <rect x="12" y="208" width="104" height="56" rx="10" fill="#fdf1ee" stroke="${RED}" stroke-width="2.2"/><text x="64" y="232" font-size="10.5" fill="INK" text-anchor="middle" font-weight="700">يهوذا</text><text x="64" y="248" font-size="9" fill="#8b7a58" text-anchor="middle">الإسخريوطي</text><path d="M26 246 l6 7 -7 6" fill="none" stroke="RED" stroke-width="1.8"/>
+ <rect x="6" y="272" width="328" height="24" fill="#fffdf8" opacity=".9"/>
+ ${T(170,288,'الاثنا عشر: إعادة تأسيس لأسباط إسرائيل الاثني عشر',9,'#8b7a58')}
+`);
+
 /* ================= TIMELINES ================= */
 VIS['feasts']=hl=>{
  const items=[['passover1','الفصح','٢:١٣'],['unnamed','عيد غير محدد','٥:١'],['passover2','الفصح','٦:٤'],['tabernacles','المظال','٧:٢'],['dedication','التجديد','١٠:٢٢'],['passover3','الفصح الأخير','١١:٥٥']].reverse();
