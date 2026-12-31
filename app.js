@@ -286,7 +286,7 @@ async function renderVerse(b,c,v){
     const acts=el('div','vacts');
     const mk=(id,label,icon)=>{const bt=el('button','vact',`<span class="ic">${icon}</span>${label}`);bt.dataset.a=id;acts.appendChild(bt);return bt;};
     const bFlag=mk('flag',store.flags[key]?'مش فاهمها ✓':'علّم إنها مش فاهمها',I.flag);
-    const bNote=mk('note',store.notes[key]?'تعديل الملاحظة':'إضافة ملاحظة',I.pencil);
+    const bNote=mk('note',store.notes[key]?'تعديل ملاحظتي':'أضف لملاحظاتي',I.pencil);
     const bCopy=mk('copy','نسخ الآية',I.copy);
     card.appendChild(acts);
 
