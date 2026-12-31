@@ -394,7 +394,7 @@ VIS['paraclete']=()=>svg('0 0 340 236',`
 VIS['abide']=()=>svg('0 0 340 220',`
  <rect width="340" height="220" fill="#fbf7ec"/>
  <path d="M296 14 C288 70 292 140 296 206" stroke="#8a6a3f" stroke-width="10" fill="none" stroke-linecap="round"/>
- ${T(282,200,'الكرمة',9.5,'#8b7a58','end')}
+ ${T(248,200,'الكرمة',9.5,'#8b7a58')}
  <path d="M296 70 C250 56 200 62 150 58" stroke="#5f7f52" stroke-width="5" fill="none" stroke-linecap="round"/>
  <path d="M250 63 C244 48 230 42 218 44" stroke="#5f7f52" stroke-width="3" fill="none"/>
  <ellipse cx="216" cy="42" rx="12" ry="7" fill="#cfe0c4" stroke="#5f7f52" stroke-width="1.4"/>
