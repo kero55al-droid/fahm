@@ -362,35 +362,35 @@ VIS['structure']=()=>svg('0 0 340 200',`
 
 VIS['two-houses']=()=>svg('0 0 340 300',`
  <rect width="340" height="300" fill="#fbf7ec"/>
- <!-- rain -->
  ${Array.from({length:14}).map((_,i)=>{const x=14+i*23;return `<path d="M${x} 14 l-4 12" stroke="#a8c6cc" stroke-width="2" stroke-linecap="round"/>`;}).join('')}
- <!-- panel divider -->
  <path d="M170 34 V236" stroke="${LINE}" stroke-width="1.4" stroke-dasharray="5 6"/>
- <!-- LEFT: rock -->
- <rect x="10" y="40" width="150" height="196" rx="10" fill="#fdfbf3" stroke="${LINE}"/>
- <rect x="34" y="150" width="102" height="16" fill="#e6e0cf" stroke="${INK}" stroke-width="1.8"/>
- <path d="M34 166 h102 v70 h-102 z" fill="#efe8d6" stroke="${INK}" stroke-width="1.6"/>
- <path d="M34 186 h102 M34 206 h102" stroke="${LINE}" stroke-width="1"/>
- ${Array.from({length:6}).map((_,i)=>`<path d="M${40+i*17} 210 l12 22" stroke="#d9c9a6" stroke-width="1.4"/>`).join('')}
- ${T(85,228,'الصخر',9.5,'#8b7a58')}
- <rect x="46" y="100" width="78" height="50" fill="#f7f2e4" stroke="${INK}" stroke-width="2"/>
- <path d="M38 100 L85 72 L132 100 Z" fill="#e9dcc0" stroke="${INK}" stroke-width="2"/>
- <rect x="72" y="124" width="18" height="26" fill="#d9c9a6" stroke="${INK}" stroke-width="1.4"/>
- <rect x="98" y="112" width="16" height="14" fill="#cfe4e8" stroke="${INK}" stroke-width="1.2"/>
- <!-- RIGHT: sand / wadi -->
- <rect x="180" y="40" width="150" height="196" rx="10" fill="#fdfbf3" stroke="${LINE}"/>
- <path d="M196 166 h118 v70 h-118 z" fill="#f6ecd2" stroke="#d9c9a6" stroke-width="1.4"/>
- ${Array.from({length:8}).map((_,i)=>`<circle cx="${206+i*15}" cy="${186+(i%3)*14}" r="1.7" fill="#cdbd9a"/>`).join('')}
- ${T(255,228,'الرمل / مجرى السيل',9.5,'#8b7a58')}
- <rect x="216" y="100" width="78" height="50" fill="#f7f2e4" stroke="${INK}" stroke-width="2"/>
- <path d="M208 100 L255 72 L302 100 Z" fill="#e9dcc0" stroke="${INK}" stroke-width="2"/>
- <rect x="242" y="124" width="18" height="26" fill="#d9c9a6" stroke="${INK}" stroke-width="1.4"/>
- <rect x="268" y="112" width="16" height="14" fill="#cfe4e8" stroke="${INK}" stroke-width="1.2"/>
- <path d="M250 150 l8 12 -10 10 8 14" fill="none" stroke="${RED}" stroke-width="2.2"/>
- <path d="M196 186 C226 176 258 194 314 180" fill="none" stroke="#8fb9c4" stroke-width="5" opacity=".85"/>
- ${T(255,164,'الأساس انكسر',9,'#8f3f33')}
- ${T(85,262,'سمع الكلام وعمل',9.5,INK)}
- ${T(255,262,'سمع وما عملش',9.5,INK)}
+ <g transform="translate(170,0)">
+  <rect x="10" y="40" width="150" height="196" rx="10" fill="#fdfbf3" stroke="${LINE}"/>
+  <rect x="34" y="150" width="102" height="16" fill="#e6e0cf" stroke="${INK}" stroke-width="1.8"/>
+  <path d="M34 166 h102 v70 h-102 z" fill="#efe8d6" stroke="${INK}" stroke-width="1.6"/>
+  <path d="M34 186 h102 M34 206 h102" stroke="${LINE}" stroke-width="1"/>
+  ${Array.from({length:6}).map((_,i)=>`<path d="M${40+i*17} 210 l12 22" stroke="#d9c9a6" stroke-width="1.4"/>`).join('')}
+  ${T(85,228,'الصخر',9.5,'#8b7a58')}
+  <rect x="46" y="100" width="78" height="50" fill="#f7f2e4" stroke="${INK}" stroke-width="2"/>
+  <path d="M38 100 L85 72 L132 100 Z" fill="#e9dcc0" stroke="${INK}" stroke-width="2"/>
+  <rect x="72" y="124" width="18" height="26" fill="#d9c9a6" stroke="${INK}" stroke-width="1.4"/>
+  <rect x="98" y="112" width="16" height="14" fill="#cfe4e8" stroke="${INK}" stroke-width="1.2"/>
+  ${T(85,262,'سمع الكلام وعمل',9.5,INK)}
+</g>
+ <g transform="translate(-170,0)">
+  <rect x="180" y="40" width="150" height="196" rx="10" fill="#fdfbf3" stroke="${LINE}"/>
+  <path d="M196 166 h118 v70 h-118 z" fill="#f6ecd2" stroke="#d9c9a6" stroke-width="1.4"/>
+  ${Array.from({length:8}).map((_,i)=>`<circle cx="${206+i*15}" cy="${186+(i%3)*14}" r="1.7" fill="#cdbd9a"/>`).join('')}
+  ${T(255,228,'الرمل / مجرى السيل',9.5,'#8b7a58')}
+  <rect x="216" y="100" width="78" height="50" fill="#f7f2e4" stroke="${INK}" stroke-width="2"/>
+  <path d="M208 100 L255 72 L302 100 Z" fill="#e9dcc0" stroke="${INK}" stroke-width="2"/>
+  <rect x="242" y="124" width="18" height="26" fill="#d9c9a6" stroke="${INK}" stroke-width="1.4"/>
+  <rect x="268" y="112" width="16" height="14" fill="#cfe4e8" stroke="${INK}" stroke-width="1.2"/>
+  <path d="M250 150 l8 12 -10 10 8 14" fill="none" stroke="${RED}" stroke-width="2.2"/>
+  <path d="M196 186 C226 176 258 194 314 180" fill="none" stroke="#8fb9c4" stroke-width="5" opacity=".85"/>
+  ${T(255,164,'الأساس انكسر',9,'#8f3f33')}
+  ${T(255,262,'سمع وما عملش',9.5,INK)}
+</g>
  <rect x="6" y="272" width="328" height="24" fill="#fffdf8" opacity=".9"/>
  ${T(170,288,'نفس المطر على البيتين، والفرق في الأساس',9,'#8b7a58')}
 `);
@@ -411,6 +411,21 @@ VIS['twelve-names']=()=>svg('0 0 340 300',`
  <rect x="12" y="208" width="104" height="56" rx="10" fill="#fdf1ee" stroke="${RED}" stroke-width="2.2"/><text x="64" y="232" font-size="10.5" fill="INK" text-anchor="middle" font-weight="700">يهوذا</text><text x="64" y="248" font-size="9" fill="#8b7a58" text-anchor="middle">الإسخريوطي</text><path d="M26 246 l6 7 -7 6" fill="none" stroke="RED" stroke-width="1.8"/>
  <rect x="6" y="272" width="328" height="24" fill="#fffdf8" opacity=".9"/>
  ${T(170,288,'الاثنا عشر: إعادة تأسيس لأسباط إسرائيل الاثني عشر',9,'#8b7a58')}
+`);
+
+VIS['boat-sea']=()=>svg('0 0 340 240',`
+ <rect width="340" height="240" fill="#fbf7ec"/>
+ <rect x="0" y="150" width="340" height="90" fill="#dbe8ea"/>
+ <path d="M0 150 H340" stroke="#a8c6cc" stroke-width="2"/>
+ ${Array.from({length:5}).map((_,i)=>`<path d="M${-20+i*80} ${168+i*12} q20 -10 40 0 t40 0" fill="none" stroke="#8fb9c4" stroke-width="2.2" opacity=".8"/>`).join('')}
+ <path d="M92 148 C100 186 240 186 248 148 C214 160 126 160 92 148 Z" fill="#efe3c6" stroke="${INK}" stroke-width="2.4"/>
+ <path d="M96 148 H244" stroke="${INK}" stroke-width="2.4"/>
+ <path d="M120 132 h18 v16 h-18 z" fill="#e9dcc0" stroke="${INK}" stroke-width="1.6"/>
+ <path d="M170 150 V64" stroke="${INK}" stroke-width="2.6"/>
+ <path d="M176 70 C204 92 210 118 206 144 L176 144 Z" fill="#fdfbf3" stroke="${INK}" stroke-width="2"/>
+ <path d="M164 70 C140 92 134 118 138 144 L164 144 Z" fill="#f4ecd8" stroke="${INK}" stroke-width="2"/>
+ <path d="M118 146 L96 168 M222 146 L244 168" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>
+ <path d="M120 132 q14 8 28 0 M196 132 q14 8 28 0" fill="none" stroke="${INK}" stroke-width="1.6" opacity=".6"/>
 `);
 
 /* ================= TIMELINES ================= */
