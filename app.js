@@ -96,6 +96,7 @@ function parseHash(){
   if(!h)return{tab:'bible',mode:'home'};
   const p=h.split('/').filter(Boolean);
   if(p[0]==='notes')return{tab:'notes',mode:'notes'};
+  if(p[0]==='g'&&p[1]!=null)return{tab:'bible',mode:'guide',b:+p[1],c:+p[2],v:+(p[3]||1)};
   if(p[0]==='b'&&p[1]!=null){
     const b=+p[1];
     if(p[3]!=null)return{tab:'bible',mode:'verse',b,c:+p[2],v:+p[3]};
@@ -112,6 +113,7 @@ async function route(){
   if(s.mode==='home')return renderHome();
   if(s.mode==='chapters')return renderChapters(s.b);
   if(s.mode==='chapter')return renderChapter(s.b,s.c);
+  if(s.mode==='guide')return renderGuide(s.b,s.c,s.v);
   if(s.mode==='verse')return renderVerse(s.b,s.c,s.v);
 }
 
@@ -196,6 +198,11 @@ async function renderChapter(b,c){
     m.innerHTML='';
     m.appendChild(el('div','ch-head',`<div class="bk">${esc(BOOKS[b].n)}</div><h1>${esc(st?st.t:BOOKS[b].n+' '+ar(c))}</h1>
       <div class="meta">${ar(verses.length)} آية${st?' · اضغط على الآية تشوف شرحها':' · شرح مبسط'}</div>`));
+    if(st){
+      const gb=el('button','guide-start','<span class="ic">'+I.exp+'</span><span>اشرحلي معايا</span><span class="gsub">آية آية لحد آخر الأصحاح</span>');
+      gb.onclick=()=>go(`#/g/${b}/${c}/1`);
+      m.appendChild(gb);
+    }
     m.appendChild(textCard(b,c,verses));
     const pn=el('div','row');pn.style.marginTop='4px';
     if(c>1){const a=el('button','btn-ghost','→ الأصحاح السابق');a.onclick=()=>go(`#/b/${b}/${c-1}`);pn.appendChild(a);}
@@ -229,6 +236,62 @@ function textCard(b,c,verses){
   });
   card.appendChild(box);
   return card;
+}
+
+/* ===== guided walkthrough (اشرحلي) ===== */
+async function renderGuide(b,c,v){
+  setHeader(`${BOOKS[b].n} ${ar(c)}`,'',true);
+  fontButtons();
+  const m=$('#view'); m.innerHTML='<div class="loading">جارٍ التحميل…</div>';
+  window.scrollTo(0,0);
+  try{
+    const [txt]=await Promise.all([loadText(b),loadStudy()]);
+    if(!studyFor(b,c)&&!STUDY_BOOKS[b])await loadRest();
+    const verses=txt.c[c-1];
+    const st=studyFor(b,c);
+    const n=verses.length;
+    const vv=Math.max(1,Math.min(n,v||1));
+    const sec=sectionFor(st,vv);
+    const exp=sec?sec.t:(st&&st.e?st.e:'');
+    m.innerHTML='';
+    const bar=el('div','guidebar');
+    bar.innerHTML=`<div class="gline"><span class="gt">الآية ${ar(vv)} من ${ar(n)}</span><span class="gs">${esc(st?st.t:'')}</span></div>
+      <div class="gprog"><i style="width:${Math.round(vv/n*100)}%"></i></div>`;
+    m.appendChild(bar);
+    const vc=el('div','card gcard');
+    vc.innerHTML=`<div class="gv"><span class="n">${ar(vv)}</span><span class="t">${esc(verses[vv-1])}</span></div>`;
+    m.appendChild(vc);
+    if(exp){
+      const ec=el('div','card');
+      ec.appendChild(el('div','sec-h','<span class="ic">'+I.exp+'</span><h3>الشرح</h3>'+(sec?`<span class="tag">${esc(sec.h)}</span>`:'')));
+      const bd=el('div','expbody');
+      bd.innerHTML=exp.split('\n\n').map(x=>`<p>${esc(x)}</p>`).join('');
+      ec.appendChild(bd);m.appendChild(ec);
+    }else{
+      m.appendChild(el('div','card small muted','الأصحاح ده لسه ما اتشرحش بالتفصيل.'));
+    }
+    const tr=el('div','row');tr.style.marginTop='2px';
+    const open=el('button','btn-ghost','ملاحظة أو لون للآية');
+    open.onclick=()=>go(`#/b/${b}/${c}/${vv}`);
+    tr.appendChild(open);m.appendChild(tr);
+    const nav=el('div','row');nav.style.marginTop='10px';
+    const stop=el('button','btn-ghost','إيقاف');
+    stop.onclick=()=>go(`#/b/${b}/${c}`);
+    nav.appendChild(stop);
+    if(vv>1){
+      const a=el('button','btn-ghost','→ اللي قبلها');
+      a.onclick=()=>go(`#/g/${b}/${c}/${vv-1}`,true);
+      nav.appendChild(a);
+    }
+    const last=vv>=n;
+    const nx=el('button','btn-main',last?'خلصنا ✓':'اللي بعدها ←');
+    nx.onclick=()=>last?go(`#/b/${b}/${c}`):go(`#/g/${b}/${c}/${vv+1}`,true);
+    nx.style.marginInlineStart='auto';
+    nav.appendChild(nx);
+    m.appendChild(nav);
+  }catch(e){
+    m.innerHTML=`<div class="card"><b>مش قادر أفتح الشرح.</b></div>`;
+  }
 }
 
 /* ===== verse view ===== */
@@ -332,6 +395,7 @@ function pager(pages){
 
 function goBack(){
   const p=location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);
+  if(p[0]==='g')return go(`#/b/${p[1]}/${p[2]}`,true);
   if(p[0]==='b'&&p[3]!=null)return go(`#/b/${p[1]}/${p[2]}`,true);
   if(p[0]==='b'&&p[2]!=null)return go(`#/b/${p[1]}`,true);
   if(p[0]==='b')return go('#/',true);
