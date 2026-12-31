@@ -67,7 +67,15 @@ async function loadText(b){
 }
 async function loadStudy(){
   if(cache.study)return cache.study;
-  const r=await fetch('study.json'); cache.study=await r.json(); return cache.study;
+  const out={};
+  try{const r=await fetch('study.json'); Object.assign(out,await r.json());}catch(e){}
+  try{
+    const ri=await fetch('studyidx.json'); const idx=await ri.json();
+    const files=[...new Set([].concat(...Object.values(idx)))];
+    const parts=await Promise.all(files.map(f=>fetch(f).then(r=>r.ok?r.json():null).catch(()=>null)));
+    parts.forEach(p=>{if(p)for(const b in p)out[b]=Object.assign(out[b]||{},p[b]);});
+  }catch(e){}
+  cache.study=out; return cache.study;
 }
 async function loadRest(){
   if(cache.rest)return cache.rest;
