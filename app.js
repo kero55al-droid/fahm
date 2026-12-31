@@ -122,7 +122,7 @@ function renderTabs(){
 function setHeader(title,sub,back){
   $('#htitle').textContent=title||'';
   const bb=$('#hback');
-  if(back){bb.style.display='grid';bb.onclick=()=>history.back();}else{bb.style.display='none';}
+  if(back){bb.style.display='grid';bb.onclick=()=>goBack();}else{bb.style.display='none';}
 }
 
 function fontButtons(){
@@ -261,6 +261,89 @@ function linksForVerse(st,v,b,c){
   return hit.length?hit:st.l;
 }
 
+function pager(pages){
+  const wrap=el('div','vpager');
+  const bar=el('div','vpbar');
+  bar.innerHTML=`<button class="vpnav" data-d="1" aria-label="السابق">›</button>
+    <div class="vpinfo"><div class="vptitle"></div><div class="vpcount"></div></div>
+    <button class="vpnav" data-d="-1" aria-label="التالي">‹</button>`;
+  wrap.appendChild(bar);
+  const win=el('div','vpwin');
+  const track=el('div','vptrack');
+  const els=pages.map((p,i)=>{
+    const d=el('div','vpage');
+    d.style.right=(i*100)+'%';
+    d.appendChild(p.build());
+    track.appendChild(d);
+    return d;
+  });
+  win.appendChild(track);
+  wrap.appendChild(win);
+  const dots=el('div','vpdots');
+  pages.forEach((p,i)=>{const b=el('button','vpdot'+(i===0?' on':''));b.onclick=()=>apply(i,true);dots.appendChild(b);});
+  wrap.appendChild(dots);
+
+  const titleEl=bar.querySelector('.vptitle'),countEl=bar.querySelector('.vpcount');
+  let idx=0;
+  function apply(i,animate){
+    idx=Math.max(0,Math.min(pages.length-1,i));
+    track.style.transition=animate?'transform .26s cubic-bezier(.22,.61,.36,1)':'none';
+    track.style.transform=`translateX(${idx*100}%)`;
+    titleEl.textContent=pages[idx].title;
+    countEl.textContent=`${ar(idx+1)} من ${ar(pages.length)}`;
+    dots.querySelectorAll('.vpdot').forEach((d,j)=>d.classList.toggle('on',j===idx));
+    fit();
+  }
+  bar.querySelectorAll('.vpnav').forEach(bt=>bt.onclick=()=>apply(idx+(+bt.dataset.d),true));
+
+  // size the window to the page in view
+  const fit=()=>{const h=els[idx]?els[idx].offsetHeight:0;if(h)track.style.height=h+'px';};
+  window.addEventListener('resize',fit);
+
+  // RTL swipe: dragging right brings the next section (which sits to the left)
+  let x0=null,y0=null,dragging=false;
+  win.addEventListener('touchstart',e=>{
+    if(e.touches.length!==1)return;
+    x0=e.touches[0].clientX;y0=e.touches[0].clientY;dragging=false;
+    track.style.transition='none';
+  },{passive:true});
+  win.addEventListener('touchmove',e=>{
+    if(x0==null)return;
+    const dx=e.touches[0].clientX-x0, dy=e.touches[0].clientY-y0;
+    if(!dragging){
+      if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)+6)dragging=true;
+      else if(Math.abs(dy)>14){x0=null;return;}
+    }
+    if(dragging){
+      if(e.cancelable)e.preventDefault();
+      let d=dx;
+      if((idx===0&&d<0)||(idx===pages.length-1&&d>0))d*=.35;
+      track.style.transform=`translateX(calc(${idx*100}% + ${d}px))`;
+    }
+  },{passive:false});
+  win.addEventListener('touchend',e=>{
+    if(x0==null)return;
+    const dx=(e.changedTouches[0].clientX-x0);
+    x0=null;
+    if(!dragging){return;}
+    dragging=false;
+    if(Math.abs(dx)>48)apply(idx+(dx>0?1:-1),true);
+    else apply(idx,true);
+  },{passive:true});
+  win.addEventListener('touchcancel',()=>{x0=null;dragging=false;apply(idx,true);},{passive:true});
+
+  apply(0,false);
+  return wrap;
+}
+
+function goBack(){
+  const p=location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);
+  if(p[0]==='b'&&p[3]!=null)return go(`#/b/${p[1]}/${p[2]}`,true);
+  if(p[0]==='b'&&p[2]!=null)return go(`#/b/${p[1]}`,true);
+  if(p[0]==='b')return go('#/',true);
+  if(history.length>1)history.back();
+}
+
 async function renderVerse(b,c,v){
   setHeader(`${BOOKS[b].n} ${ar(c)}:${ar(v)}`,'',true);
   fontButtons();
@@ -336,51 +419,42 @@ async function renderVerse(b,c,v){
       navigator.clipboard&&navigator.clipboard.writeText(text).then(()=>toast('اتنسخت')).catch(()=>toast('مش قادر أنسخ'));
     };
 
-    // explanation
+    // ===== swipeable sections (RTL pager) =====
+    const pages=[];
     const sec=sectionFor(st,v);
-    if(sec){
+    const expText=sec?sec.t:(st&&st.e?st.e:(rs&&rs.e?rs.e:''));
+    if(expText)pages.push({title:'الشرح',icon:I.exp,build:()=>{
       const c2=el('div','card');
-      c2.appendChild(el('div','sec-h','<span class="ic">'+I.exp+'</span><h3>الشرح</h3><span class="tag">'+esc(sec.h)+'</span>'));
+      c2.appendChild(el('div','sec-h','<span class="ic">'+I.exp+'</span><h3>الشرح</h3>'+(sec?`<span class="tag">${esc(sec.h)}</span>`:'')));
       const bd=el('div','expbody');
-      bd.innerHTML=sec.t.split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('');
-      c2.appendChild(bd);m.appendChild(c2);
-    }else if(st&&st.e){
-      const c2=el('div','card');
-      c2.appendChild(el('div','sec-h','<span class="ic">'+I.exp+'</span><h3>الشرح</h3>'));
-      const bd=el('div','expbody');
-      bd.innerHTML=st.e.split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('');
-      c2.appendChild(bd);m.appendChild(c2);
-    }else if(rs&&rs.e){
-      const c2=el('div','card');
-      c2.appendChild(el('div','sec-h','<span class="ic">'+I.exp+'</span><h3>الشرح</h3>'));
-      const bd=el('div','expbody');
-      bd.innerHTML=rs.e.split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('');
-      c2.appendChild(bd);m.appendChild(c2);
-    }
+      bd.innerHTML=expText.split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('');
+      c2.appendChild(bd);return c2;
+    }});
 
-    // words for this verse
     const ws=wordsForVerse(st,t);
-    if(ws.length)m.appendChild(wordsCard(ws));
-    else if(st&&st.w&&st.w.length){
-      const c3=el('div','card');
-      c3.appendChild(el('div','sec-h','<span class="ic">'+I.words+'</span><h3>معاني الكلمات</h3>'));
-      c3.appendChild(el('div','small muted','الكلمات المشروحة في الأصحاح ده مش واردة في الآية دي بالحرف.'));
-      const all=el('div','wlist');all.style.marginTop='8px';
-      st.w.forEach(w=>all.appendChild(el('div','witem',`<div><span class="wt">${esc(w.w)}</span>${w.g?`<span class="wg">${esc(w.g)}</span>`:''}</div><div class="wm">${esc(w.m)}</div>`)));
-      c3.appendChild(all);m.appendChild(c3);
+    const wl=ws.length?ws:((st&&st.w&&st.w.length)?st.w:null);
+    if(wl){
+      pages.push({title:'معاني الكلمات',icon:I.words,build:()=>{
+        const card=wordsCard(wl);
+        if(!ws.length){
+          const hint=el('div','small muted','مفيش كلمة من دول واردة في الآية دي بالحرف، فدي كلمات الأصحاح كلها.');
+          hint.style.margin='-4px 0 10px';
+          card.insertBefore(hint,card.children[1]||null);
+        }
+        return card;
+      }});
     }
 
-    // history
     const hist=st&&st.h?st.h:(rs&&rs.h?rs.h:'');
-    if(hist)m.appendChild(histCard(hist));
+    if(hist)pages.push({title:'الخلفية التاريخية',icon:I.hist,build:()=>histCard(hist)});
 
-    // links
     const ls=linksForVerse(st,v,b,c);
-    if(ls.length)m.appendChild(linksCard(ls));
-    else if(rs&&rs.r&&rs.r.length)m.appendChild(linksCard(rs.r.map(x=>({k:'ربط',r:[[x.b,x.c+1,x.v1,x.v2||x.v1]],n:''}))));
+    if(ls.length)pages.push({title:'ربط الأحداث',icon:I.link,build:()=>linksCard(ls)});
+    else if(rs&&rs.r&&rs.r.length)pages.push({title:'ربط الأحداث',icon:I.link,build:()=>linksCard(rs.r.map(x=>({k:'ربط',r:[[x.b,x.c+1,x.v1,x.v2||x.v1]],n:''})))});
 
-    // visuals
-    if(st&&st.v&&st.v.length)m.appendChild(visCard(st.v));
+    if(st&&st.v&&st.v.length)pages.push({title:'وسائل الإيضاح',icon:I.vis,build:()=>visCard(st.v)});
+
+    m.appendChild(pager(pages));
 
     // verse nav
     const pn=el('div','row');pn.style.marginTop='6px';
@@ -537,7 +611,7 @@ function renderNotes(){
   document.addEventListener('touchend',e=>{
     if(x0==null)return;
     const t=e.changedTouches[0],dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);
-    if(dx<-60&&dy<50&&location.hash&&location.hash!=='#/')history.back();
+    if(dx<-60&&dy<50&&location.hash&&location.hash!=='#/')goBack();
     x0=null;
   },{passive:true});
 })();
