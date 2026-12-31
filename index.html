@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f4237">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="افهم">
+<title>افهم — دراسة الكتاب المقدس</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <button class="hbtn" id="hback" style="display:none" aria-label="رجوع">›</button>
+    <div class="brand">افهم<span>.</span></div>
+    <div class="htitle" id="htitle"></div>
+  </div>
+</header>
+
+<main id="view"></main>
+
+<nav class="tabs">
+  <button data-tab="bible" class="on"><span class="ic"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.5 5 8.6 4.4 6 4.4H4v13.2h2.4c2.4 0 4.2.6 5.6 2 1.4-1.4 3.2-2 5.6-2H20V4.4h-2c-2.6 0-4.5.6-6 2.1z"/><path d="M12 6.5v13.1"/></svg></span>الكتاب</button>
+  <button data-tab="notes"><span class="ic"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v8L15.5 20h-10A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 13.5h-3.5A1.5 1.5 0 0 0 15 15v5"/></svg></span>ملاحظاتي</button>
+</nav>
+
+<div class="sheet-bg" id="sheetBg">
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="vh" id="sheetHead"></div>
+    <div id="sheetActs"></div>
+    <div id="sheetNote" style="display:none">
+      <textarea id="sheetNoteBox" placeholder="اكتب ملاحظتك على الآية…"></textarea>
+      <div class="row"><button class="btn-primary" onclick="saveNote()">حفظ</button><button class="btn-ghost" onclick="closeSheet()">إلغاء</button></div>
+    </div>
+    <div class="row" style="margin-top:6px"><button class="btn-ghost" style="margin-inline-start:auto" onclick="closeSheet()">إغلاق</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="books.js"></script>
+<script src="visuals.js"></script>
+<script src="app.js"></script>
+<script>
+if('serviceWorker' in navigator && location.hostname!=='localhost'){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+document.getElementById('sheetBg').addEventListener('click',e=>{if(e.target.id==='sheetBg')closeSheet();});
+</script>
+</body>
+</html>

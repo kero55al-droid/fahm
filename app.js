@@ -1,0 +1,386 @@
+'use strict';
+/* ===== icons ===== */
+const I={
+ book:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.5 5 8.6 4.4 6 4.4H4v13.2h2.4c2.4 0 4.2.6 5.6 2 1.4-1.4 3.2-2 5.6-2H20V4.4h-2c-2.6 0-4.5.6-6 2.1z"/><path d="M12 6.5v13.1"/></svg>',
+ note:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v8L15.5 20h-10A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 13.5h-3.5A1.5 1.5 0 0 0 15 15v5"/></svg>',
+ text:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#2c6b4c" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 11h16M4 16h10"/></svg>',
+ exp:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#2c6b4c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.4.3.5.7.5 1.1h6c0-.4.1-.8.5-1.1A6 6 0 0 0 12 3z"/></svg>',
+ words:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#2c6b4c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h7M7.5 6v12M4 18h7"/><path d="M14 6h6M17 6v12M14 18h6"/></svg>',
+ hist:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#2c6b4c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 20V9l7-5 7 5v11"/><path d="M10 20v-5h4v5"/></svg>',
+ link:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#2c6b4c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 14.5 14.5 9.5"/><path d="M11 7l1.6-1.6a3.6 3.6 0 0 1 5.1 5.1L16 12"/><path d="M13 17l-1.6 1.6a3.6 3.6 0 0 1-5.1-5.1L8 12"/></svg>',
+ vis:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#2c6b4c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 14l4.5-4 4 3.5L15 10l6 5"/><circle cx="9" cy="8" r="1.4"/></svg>',
+ copy:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#2c6b4c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5.5A1.5 1.5 0 0 0 13.5 4H6a2 2 0 0 0-2 2v7.5A1.5 1.5 0 0 0 5.5 15"/></svg>',
+ pencil:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#2c6b4c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10a2.5 2.5 0 0 0-3.5-3.5L4.5 16.5z"/><path d="M14 7.5 16.5 10"/></svg>',
+ flag:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#8f3f33" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4"/><path d="M6 5h11l-1.6 3.5L17 12H6z"/></svg>',
+ trash:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#8f3f33" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>',
+ back:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l6 6-6 6"/></svg>'
+};
+
+/* ===== helpers ===== */
+const AR='٠١٢٣٤٥٦٧٨٩';
+const ar=n=>String(n).replace(/\d/g,d=>AR[+d]);
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=s=>document.querySelector(s);
+
+const NT_START=39;
+const TEXT_FILES=[[0,11,'b1.json'],[12,22,'b2.json'],[23,38,'b3.json'],[39,65,'b4.json']];
+const STUDY_BOOKS={42:'يوحنا',56:'فليمون'};
+
+/* ===== state & storage ===== */
+const LS={notes:'fahm.notes.v1',flags:'fahm.flags.v1',pos:'fahm.pos.v1'};
+const store={
+  notes:JSON.parse(localStorage.getItem(LS.notes)||'{}'),
+  flags:JSON.parse(localStorage.getItem(LS.flags)||'{}'),
+  save(){try{localStorage.setItem(LS.notes,JSON.stringify(this.notes));localStorage.setItem(LS.flags,JSON.stringify(this.flags));}catch(e){}}
+};
+const state={tab:'bible',mode:'home',b:null,c:null,ot:'nt',scrollV:null};
+const cache={text:{},study:null,rest:null,vis:null};
+
+/* ===== data ===== */
+async function loadText(b){
+  if(cache.text[b])return cache.text[b];
+  const f=TEXT_FILES.find(([s,e])=>b>=s&&b<=e);
+  const r=await fetch(f[2]); const d=await r.json();
+  d.books.forEach((bk,i)=>cache.text[d.start+i]=bk);
+  return cache.text[b];
+}
+async function loadStudy(){
+  if(cache.study)return cache.study;
+  const r=await fetch('study.json'); cache.study=await r.json(); return cache.study;
+}
+async function loadRest(){
+  if(cache.rest)return cache.rest;
+  const r=await fetch('rest.json'); cache.rest=await r.json(); return cache.rest;
+}
+function studyFor(b,c){
+  const s=cache.study&&cache.study[b]; if(!s)return null; return s[String(c)]||null;
+}
+function restFor(b,c){ const r=cache.rest&&cache.rest[b]; return r?(r[String(c)]||null):null; }
+
+/* ===== reference label ===== */
+function refNum(c,v1,v2){let n=`${ar(c)}:${ar(v1)}`;if(v2&&v2>v1)n+=`-${ar(v2)}`;return n;}
+function refLabel(b,c,v1,v2){return `${BOOKS[b].n} ${refNum(c,v1,v2)}`;}
+/* display version: LTR-isolated number so chapter stays before verse on screen */
+function refHTML(b,c,v1,v2){
+  return `<span class="bk">${esc(BOOKS[b].n)}</span> <span class="num" dir="ltr">${refNum(c,v1,v2)}</span>`;
+}
+
+/* ===== navigation ===== */
+function go(hash,replace){
+  if(replace)history.replaceState({},'',hash);else history.pushState({},'',hash);
+  route();
+}
+function parseHash(){
+  const h=location.hash.replace(/^#\/?/,'');
+  if(!h)return{tab:'bible',mode:'home'};
+  const p=h.split('/').filter(Boolean);
+  if(p[0]==='notes')return{tab:'notes',mode:'notes'};
+  if(p[0]==='b'&&p[1]!=null){
+    const b=+p[1];
+    if(p[2]!=null)return{tab:'bible',mode:'chapter',b,c:+p[2]};
+    return{tab:'bible',mode:'chapters',b};
+  }
+  return{tab:'bible',mode:'home'};
+}
+async function route(){
+  const s=parseHash();
+  state.tab=s.tab; state.mode=s.mode; state.b=s.b; state.c=s.c;
+  renderTabs();
+  if(s.mode==='notes')return renderNotes();
+  if(s.mode==='home')return renderHome();
+  if(s.mode==='chapters')return renderChapters(s.b);
+  if(s.mode==='chapter')return renderChapter(s.b,s.c);
+}
+
+/* ===== header ===== */
+function renderTabs(){
+  document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===state.tab));
+}
+function setHeader(title,sub,back){
+  $('#htitle').textContent=title||'';
+  const bb=$('#hback');
+  if(back){bb.style.display='grid';bb.onclick=()=>history.back();}else{bb.style.display='none';}
+}
+
+/* ===== home ===== */
+function renderHome(){
+  setHeader('الكتاب المقدس','');
+  const m=$('#view'); m.innerHTML='';
+  const hero=el('div','hero');
+  hero.innerHTML=`<h2>دراسة الكتاب المقدس</h2><p>كل أصحاح: النص، الشرح، معاني الكلمات، الخلفية التاريخية، وربط الأحداث.</p>`;
+  m.appendChild(hero);
+
+  const seg=el('div','seg');
+  seg.innerHTML=`<button class="${state.ot==='ot'?'on':''}" data-t="ot">العهد القديم</button><button class="${state.ot==='nt'?'on':''}" data-t="nt">العهد الجديد</button>`;
+  seg.querySelectorAll('button').forEach(x=>x.onclick=()=>{state.ot=x.dataset.t;renderHome();});
+  m.appendChild(seg);
+
+  const g=el('div','grid');
+  const range=state.ot==='ot'?[0,38]:[39,65];
+  for(let i=range[0];i<=range[1];i++){
+    const b=BOOKS[i];
+    const done=!!STUDY_BOOKS[i];
+    const btn=el('button','book'+(done?' done':''),
+      `<div><div class="nm">${esc(b.n)}</div><div class="sub">${ar(b.c)} أصحاح${done?' · شرح كامل':''}</div></div>`);
+    btn.onclick=()=>go(`#/b/${i}`);
+    g.appendChild(btn);
+  }
+  m.appendChild(g);
+  window.scrollTo(0,0);
+}
+
+/* ===== chapters ===== */
+function renderChapters(b){
+  setHeader(BOOKS[b].n,'',true);
+  const m=$('#view'); m.innerHTML='';
+  const crumb=el('div','crumb',`<button onclick="go('#/')">كل الأسفار</button><span>›</span><span>${esc(BOOKS[b].n)}</span>`);
+  m.appendChild(crumb);
+  const g=el('div','chgrid');
+  const has=!!STUDY_BOOKS[b];
+  for(let c=1;c<=BOOKS[b].c;c++){
+    const btn=el('button',has?'has':'',ar(c));
+    btn.onclick=()=>go(`#/b/${b}/${c}`);
+    g.appendChild(btn);
+  }
+  m.appendChild(g);
+  window.scrollTo(0,0);
+}
+
+/* ===== chapter ===== */
+async function renderChapter(b,c){
+  setHeader(`${BOOKS[b].n} ${ar(c)}`,'',true);
+  const m=$('#view'); m.innerHTML='<div class="loading">جارٍ التحميل…</div>';
+  window.scrollTo(0,0);
+  try{
+    const [txt]=await Promise.all([loadText(b),loadStudy()]);
+    if(!studyFor(b,c)&&!STUDY_BOOKS[b])await loadRest();
+    const verses=txt.c[c-1];
+    const st=studyFor(b,c);
+    const rs=restFor(b,c);
+    m.innerHTML='';
+    const head=el('div','ch-head',`<div class="bk">${esc(BOOKS[b].n)}</div><h1>${esc(st?st.t:BOOKS[b].n+' '+ar(c))}</h1>
+      <div class="meta">${ar(verses.length)} آية${st?' · شرح كامل':' · شرح مبسط'}</div>`);
+    m.appendChild(head);
+
+    // section nav
+    const nav=el('div','sectionnav');
+    const add=(id,label)=>{const bt=el('button','',label);bt.onclick=()=>{const t=document.getElementById(id);if(t)window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-58,behavior:'smooth'});};nav.appendChild(bt);};
+    add('s-text','النص'); if(st||rs)add('s-exp','الشرح');
+    if(st&&st.w&&st.w.length)add('s-words','معاني الكلمات');
+    if((st&&st.h)||(rs&&rs.h))add('s-hist','الخلفية التاريخية');
+    if((st&&st.l&&st.l.length)||(rs&&rs.r&&rs.r.length))add('s-links','ربط الأحداث');
+    if(st&&st.v&&st.v.length)add('s-vis','وسائل الإيضاح');
+    m.appendChild(nav);
+
+    m.appendChild(textCard(b,c,verses));
+
+    if(st){
+      m.appendChild(expCard(st));
+      if(st.w&&st.w.length)m.appendChild(wordsCard(st.w));
+      if(st.h)m.appendChild(histCard(st.h));
+      if(st.l&&st.l.length)m.appendChild(linksCard(st.l));
+      if(st.v&&st.v.length)m.appendChild(visCard(st.v));
+    }else if(rs){
+      m.appendChild(expCard({e:rs.e}));
+      if(rs.h)m.appendChild(histCard(rs.h));
+      if(rs.r&&rs.r.length)m.appendChild(linksCard(rs.r.map(x=>({k:'ربط',r:[[x.b,x.c+1,x.v1,x.v2||x.v1]],n:''}))));
+      const p=el('div','card');
+      p.innerHTML=`<div class="pending"><b>لسه بنجهّز السفر ده بالكامل.</b> معاني الكلمات ووسائل الإيضاح بتتضاف سفر سفر. النص والشرح والخلفية وربط الأحداث موجودين.</div>`;
+      m.appendChild(p);
+    }else{
+      const p=el('div','card');
+      p.innerHTML=`<div class="pending"><b>الأصحاح ده لسه قيد الإعداد.</b> النص موجود كامل، والشرح والخلفية وربط الأحداث بييجوا ورا بعض.</div>`;
+      m.appendChild(p);
+    }
+
+    // prev/next
+    const pn=el('div','row');pn.style.marginTop='4px';
+    if(c>1){const a=el('button','btn-ghost','→ الأصحاح السابق');a.onclick=()=>go(`#/b/${b}/${c-1}`);pn.appendChild(a);}
+    if(c<BOOKS[b].c){const a=el('button','btn-ghost','الأصحاح التالي ←');a.style.marginInlineStart='auto';a.onclick=()=>go(`#/b/${b}/${c+1}`);pn.appendChild(a);}
+    m.appendChild(pn);
+    if(state.scrollV){
+      const t=document.querySelector(`.v[data-v="${state.scrollV}"]`);
+      if(t)window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-70});
+      state.scrollV=null;
+    }
+  }catch(e){
+    m.innerHTML=`<div class="card"><b>مش قادر أحمّل الأصحاح.</b><div class="small muted" style="margin-top:6px">اتأكد من الاتصال وجرب تاني.</div></div>`;
+  }
+}
+
+function textCard(b,c,verses){
+  const card=el('div','card');card.id='s-text';
+  card.appendChild(el('div','sec-h','<span class="ic">'+I.text+'</span><h3>النص</h3><span class="tag">اضغط على آية</span>'));
+  const box=el('div','verses');
+  verses.forEach((t,i)=>{
+    const v=i+1,key=`${b}:${c}:${v}`;
+    const d=el('div','v');
+    d.dataset.v=v;
+    if(store.flags[key])d.classList.add('flag');
+    if(store.notes[key])d.classList.add('hasnote');
+    const note=store.notes[key];
+    d.innerHTML=`<span class="n">${ar(v)}</span><span class="t">${esc(t)}</span>${store.flags[key]?'<span class="pin">●</span>':''}`;
+    d.querySelector('.t').onclick=()=>openSheet(b,c,v,t);
+    box.appendChild(d);
+    if(note){const n=el('div','vnotes',esc(note));box.appendChild(n);}
+  });
+  card.appendChild(box);
+  return card;
+}
+function expCard(st){
+  const card=el('div','card');card.id='s-exp';
+  card.appendChild(el('div','sec-h','<span class="ic">'+I.exp+'</span><h3>الشرح</h3>'));
+  const body=el('div');
+  if(st.sections&&st.sections.length){
+    st.sections.forEach(s=>{
+      const blk=el('div');blk.style.marginBottom='14px';
+      blk.innerHTML=`<div class="row" style="gap:8px;align-items:baseline;margin-bottom:4px"><span class="small" style="color:var(--gold);font-weight:700">${esc(s.r)}</span><h4 style="font-size:1em">${esc(s.h)}</h4></div>`+
+        s.t.split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('');
+      body.appendChild(blk);
+    });
+  }else{
+    body.innerHTML=(st.e||'').split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('');
+  }
+  card.appendChild(body);
+  return card;
+}
+function wordsCard(ws){
+  const card=el('div','card');card.id='s-words';
+  card.appendChild(el('div','sec-h','<span class="ic">'+I.words+'</span><h3>معاني الكلمات</h3>'));
+  const list=el('div','wlist');
+  ws.forEach(w=>{
+    list.appendChild(el('div','witem',
+      `<div><span class="wt">${esc(w.w)}</span>${w.g?`<span class="wg">${esc(w.g)}</span>`:''}</div><div class="wm">${esc(w.m)}</div>`));
+  });
+  card.appendChild(list);
+  return card;
+}
+function histCard(h){
+  const card=el('div','card');card.id='s-hist';
+  card.appendChild(el('div','sec-h','<span class="ic">'+I.hist+'</span><h3>الخلفية التاريخية</h3>'));
+  const d=el('div');d.innerHTML=h.split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('');
+  card.appendChild(d);
+  return card;
+}
+function linksCard(ls){
+  const card=el('div','card');card.id='s-links';
+  card.appendChild(el('div','sec-h','<span class="ic">'+I.link+'</span><h3>ربط الأحداث</h3>'));
+  ls.forEach(l=>{
+    const btn=el('button','lk');
+    const kind=(l.k||'ربط').replace('عهد قديم','عهد').replace('إنجيل آخر','إنجيل').replace('ربط داخلي','ربط').replace('ربط مباشر','ربط');
+    const refs=(l.r||[]).map(r=>refHTML(r[0],r[1],r[2],r[3])).join(' + ');
+    btn.innerHTML=`<span class="kind ${kind}">${esc(l.k||'ربط')}</span>
+      <span><span class="ref">${refs}</span>${l.n?`<div class="nt">${esc(l.n)}</div>`:''}</span><span class="arrow">‹</span>`;
+    const first=(l.r||[])[0];
+    if(first)btn.onclick=()=>{state.scrollV=first[2];go(`#/b/${first[0]}/${first[1]}`);};
+    card.appendChild(btn);
+  });
+  return card;
+}
+function visCard(vs){
+  const card=el('div','card');card.id='s-vis';
+  card.appendChild(el('div','sec-h','<span class="ic">'+I.vis+'</span><h3>وسائل الإيضاح</h3>'));
+  vs.forEach(v=>{
+    const fig=el('figure','vis');
+    fig.innerHTML=`<div class="vtitle">${v.k==='map'?'خريطة':v.k==='tl'?'خط زمني':v.k==='dg'?'رسم توضيحي':'صورة'}</div>`+
+      (window.VIS&&window.VIS[v.id]?window.VIS[v.id](v.hl||[]):'')+
+      (v.cap?`<figcaption>${esc(v.cap)}</figcaption>`:'');
+    card.appendChild(fig);
+  });
+  return card;
+}
+
+/* ===== verse sheet ===== */
+let sheetCtx=null;
+function openSheet(b,c,v,t){
+  sheetCtx={b,c,v,t};
+  const key=`${b}:${c}:${v}`;
+  const hasNote=!!store.notes[key], hasFlag=!!store.flags[key];
+  $('#sheetHead').innerHTML=`<b>${refHTML(b,c,v)}</b><br>${esc(t)}`;
+  const acts=$('#sheetActs');
+  acts.innerHTML=`
+    <button class="act" data-a="copy"><span class="ic">${I.copy}</span>نسخ الآية</button>
+    <button class="act" data-a="note"><span class="ic">${I.pencil}</span>${hasNote?'تعديل الملاحظة':'إضافة ملاحظة'}</button>
+    <button class="act" data-a="flag"><span class="ic">${I.flag}</span>${hasFlag?'إزالة تعليم «مش فاهمها»':'علّم إنها مش مفهومة'}</button>
+    ${hasNote?`<button class="act" data-a="del"><span class="ic">${I.trash}</span>حذف الملاحظة</button>`:''}`;
+  acts.querySelectorAll('button').forEach(bt=>bt.onclick=()=>sheetAction(bt.dataset.a));
+  $('#sheetNote').style.display='none';
+  $('#sheetNoteBox').value=hasNote?store.notes[key]:'';
+  $('#sheetBg').classList.add('on');
+}
+function closeSheet(){$('#sheetBg').classList.remove('on');sheetCtx=null;}
+function sheetAction(a){
+  if(!sheetCtx)return;
+  const {b,c,v,t}=sheetCtx, key=`${b}:${c}:${v}`;
+  if(a==='copy'){
+    const text=`${refLabel(b,c,v)} — ${t}`;
+    navigator.clipboard&&navigator.clipboard.writeText(text).then(()=>toast('اتنسخت')).catch(()=>toast('مش قادر أنسخ'));
+    closeSheet();return;
+  }
+  if(a==='flag'){
+    if(store.flags[key])delete store.flags[key];else store.flags[key]=1;
+    store.save();closeSheet();renderChapter(b,c);toast(store.flags[key]?'اتعلمت: مش فاهمها':'اتشالت العلامة');return;
+  }
+  if(a==='del'){
+    delete store.notes[key];store.save();closeSheet();renderChapter(b,c);toast('اتمسحت الملاحظة');return;
+  }
+  if(a==='note'){$('#sheetNote').style.display='block';$('#sheetNoteBox').focus();return;}
+}
+function saveNote(){
+  if(!sheetCtx)return;
+  const {b,c,v}=sheetCtx, key=`${b}:${c}:${v}`, val=$('#sheetNoteBox').value.trim();
+  if(val)store.notes[key]=val;else delete store.notes[key];
+  store.save();closeSheet();renderChapter(b,c);toast(val?'اتحفظت الملاحظة':'اتمسحت الملاحظة');
+}
+function toast(msg){
+  const t=$('#toast');t.textContent=msg;t.classList.add('on');
+  clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1600);
+}
+
+/* ===== notes tab ===== */
+function renderNotes(){
+  setHeader('ملاحظاتي','');
+  const m=$('#view');m.innerHTML='';
+  const keys=Object.keys(store.notes).concat(Object.keys(store.flags).filter(k=>!store.notes[k]));
+  if(!keys.length){
+    m.innerHTML='<div class="empty"><span class="em">'+I.note+'</span>لسه مفيش ملاحظات ولا آيات معلّمة.<br>اضغط على أي آية وأنت بتقرأ.</div>';
+    return;
+  }
+  const groups={};
+  keys.forEach(k=>{const [b,c]=k.split(':').map(Number);const g=`${b}:${c}`;(groups[g]=groups[g]||[]).push(k);});
+  const order=Object.keys(groups).sort((x,y)=>{const [b1,c1]=x.split(':').map(Number),[b2,c2]=y.split(':').map(Number);return b1-b2||c1-c2;});
+  order.forEach(g=>{
+    const [b,c]=g.split(':').map(Number);
+    m.appendChild(el('div','sec-h',`<span class="ic">${ar(c)}</span><h3 style="font-size:.95em">${esc(BOOKS[b].n)} ${ar(c)}</h3>`));
+    groups[g].forEach(k=>{
+      const v=+k.split(':')[2];
+      const btn=el('button','note-item');
+      const note=store.notes[k];
+      btn.innerHTML=`<div class="nh">${refHTML(b,c,v)}${store.flags[k]?' · مش فاهمها':''}</div>`+
+        (note?`<div class="nb">${esc(note)}</div>`:'<div class="nb muted small">(آية معلّمة بدون ملاحظة)</div>');
+      btn.onclick=()=>{state.scrollV=v;go(`#/b/${b}/${c}`);};
+      m.appendChild(btn);
+    });
+  });
+  window.scrollTo(0,0);
+}
+
+/* ===== edge swipe back ===== */
+(function(){
+  let x0=null,y0=null;
+  document.addEventListener('touchstart',e=>{const t=e.touches[0];if(t.clientX>window.innerWidth-32){x0=t.clientX;y0=t.clientY;}},{passive:true});
+  document.addEventListener('touchend',e=>{
+    if(x0==null)return;
+    const t=e.changedTouches[0],dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);
+    if(dx<-60&&dy<50&&location.hash&&location.hash!=='#/')history.back();
+    x0=null;
+  },{passive:true});
+})();
+
+/* ===== boot ===== */
+window.addEventListener('popstate',route);
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.tab==='notes'?'#/notes':'#/'));
+document.addEventListener('DOMContentLoaded',()=>{route();});
+
+if(document.readyState!=='loading')route();
