@@ -1,4 +1,4 @@
-const CACHE='fahm-2027-01-01a';
+const CACHE='fahm-2027-01-01b';
 const CORE=['./','index.html','style.css','app.js','books.js','visuals.js','manifest.json','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));
