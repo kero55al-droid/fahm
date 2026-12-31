@@ -270,13 +270,7 @@ function pager(pages){
   wrap.appendChild(bar);
   const win=el('div','vpwin');
   const track=el('div','vptrack');
-  const els=pages.map((p,i)=>{
-    const d=el('div','vpage');
-    d.style.right=(i*100)+'%';
-    d.appendChild(p.build());
-    track.appendChild(d);
-    return d;
-  });
+  const els=pages.map(p=>{const d=el('div','vpage');d.appendChild(p.build());track.appendChild(d);return d;});
   win.appendChild(track);
   wrap.appendChild(win);
   const dots=el('div','vpdots');
@@ -285,6 +279,10 @@ function pager(pages){
 
   const titleEl=bar.querySelector('.vptitle'),countEl=bar.querySelector('.vpcount');
   let idx=0;
+  function fit(){
+    const h=els[idx]?els[idx].offsetHeight:0;
+    if(h)win.style.height=h+'px';
+  }
   function apply(i,animate){
     idx=Math.max(0,Math.min(pages.length-1,i));
     track.style.transition=animate?'transform .26s cubic-bezier(.22,.61,.36,1)':'none';
@@ -294,13 +292,9 @@ function pager(pages){
     dots.querySelectorAll('.vpdot').forEach((d,j)=>d.classList.toggle('on',j===idx));
     fit();
   }
+  wrap._fit=fit;
   bar.querySelectorAll('.vpnav').forEach(bt=>bt.onclick=()=>apply(idx+(+bt.dataset.d),true));
 
-  // size the window to the page in view
-  const fit=()=>{const h=els[idx]?els[idx].offsetHeight:0;if(h)track.style.height=h+'px';};
-  window.addEventListener('resize',fit);
-
-  // RTL swipe: dragging right brings the next section (which sits to the left)
   let x0=null,y0=null,dragging=false;
   win.addEventListener('touchstart',e=>{
     if(e.touches.length!==1)return;
@@ -325,7 +319,7 @@ function pager(pages){
     if(x0==null)return;
     const dx=(e.changedTouches[0].clientX-x0);
     x0=null;
-    if(!dragging){return;}
+    if(!dragging)return;
     dragging=false;
     if(Math.abs(dx)>48)apply(idx+(dx>0?1:-1),true);
     else apply(idx,true);
@@ -454,7 +448,7 @@ async function renderVerse(b,c,v){
 
     if(st&&st.v&&st.v.length)pages.push({title:'وسائل الإيضاح',icon:I.vis,build:()=>visCard(st.v)});
 
-    m.appendChild(pager(pages));
+    const pg=pager(pages);m.appendChild(pg);if(pg._fit)pg._fit();
 
     // verse nav
     const pn=el('div','row');pn.style.marginTop='6px';
