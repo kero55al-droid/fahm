@@ -115,6 +115,7 @@ async function route(){
   if(s.mode==='home')return renderHome();
   if(s.mode==='chapters')return renderChapters(s.b);
   if(s.mode==='chapter')return renderChapter(s.b,s.c);
+  if(s.mode!=='guide'&&(typeof AUD!=='undefined')&&(AUD.on||AUD.el))stopAud();
   if(s.mode==='guide')return renderGuide(s.b,s.c,s.v);
   if(s.mode==='verse')return renderVerse(s.b,s.c,s.v);
 }
@@ -428,6 +429,32 @@ async function renderAsk(){
 }
 
 /* ===== guided walkthrough (اشرحلي) ===== */
+/* ---------- narration audio (pre-generated clips: audio/<book>/<chapter>/<verse>.mp3) ---------- */
+const AUD={on:false,el:null,b:0,c:0,v:0,missing:false};
+function audUrl(b,c,v){ return `audio/${b}/${c}/${v}.mp3`; }
+function stopAud(){
+  if(AUD.el){ try{AUD.el.pause();}catch(e){} AUD.el=null; }
+  AUD.on=false;
+  document.querySelectorAll('.reading').forEach(n=>n.classList.remove('reading'));
+  const btn=document.querySelector('.gspeak'); if(btn) btn.textContent='▶ استمع';
+}
+function playVerse(b,c,v,verseEl,expEl){
+  const a=new Audio(audUrl(b,c,v));
+  AUD.el=a; AUD.on=true; AUD.b=b; AUD.c=c; AUD.v=v;
+  document.querySelectorAll('.reading').forEach(n=>n.classList.remove('reading'));
+  if(verseEl) verseEl.classList.add('reading');
+  a.onended=()=>{ if(!AUD.on) return;
+    if(verseEl) verseEl.classList.remove('reading');
+    if(expEl) expEl.classList.add('reading');
+  };
+  a.onerror=()=>{ AUD.missing=true; AUD.on=false; const btn=document.querySelector('.gspeak'); if(btn) btn.textContent='▶ استمع';
+    const n=document.querySelector('#view .gaudio-note');
+    if(n) n.textContent='الصوت بتاع الأصحاح ده لسه ما اتعملش.';
+  };
+  a.play().catch(()=>{ AUD.missing=true; AUD.on=false; });
+  return a;
+}
+
 async function renderGuide(b,c,v){
   setHeader(`${BOOKS[b].n} ${ar(c)}`,'',true);
   fontButtons();
@@ -444,7 +471,7 @@ async function renderGuide(b,c,v){
     const exp=sec?sec.t:(st&&st.e?st.e:'');
     m.innerHTML='';
     const bar=el('div','guidebar');
-    bar.innerHTML=`<div class="gline"><span class="gt">الآية ${ar(vv)} من ${ar(n)}</span><span class="gs">${esc(st?st.t:'')}</span></div>
+    bar.innerHTML=`<div class="gline"><span class="gt">الآية ${ar(vv)} من ${ar(n)}</span><span class="gs">${esc(st?st.t:'')}</span><button class="gspeak">${AUD.on?'⏸ وقف':'▶ استمع'}</button></div>
       <div class="gprog"><i style="width:${Math.round(vv/n*100)}%"></i></div>`;
     m.appendChild(bar);
     const vc=el('div','card gcard');
@@ -478,6 +505,19 @@ async function renderGuide(b,c,v){
     nx.style.marginInlineStart='auto';
     nav.appendChild(nx);
     m.appendChild(nav);
+    const playBtn=bar.querySelector('.gspeak');
+    const expEl=document.querySelectorAll('#view .card')[1]||null;
+    playBtn.onclick=()=>{
+      if(AUD.on&&AUD.el){ AUD.el.pause(); AUD.on=false; playBtn.textContent='▶ استمع'; return; }
+      if(AUD.el&&AUD.el.paused&&!AUD.missing&&AUD.el.currentTime>0&&!AUD.el.ended&&AUD.b===b&&AUD.c===c&&AUD.v===vv){
+        AUD.on=true; playBtn.textContent='⏸ وقف'; AUD.el.play().catch(()=>{}); return;
+      }
+      AUD.missing=false; playBtn.textContent='⏸ وقف';
+      playVerse(b,c,vv,vc.querySelector('.gv'),expEl);
+    };
+    if(AUD.on) playVerse(b,c,vv,vc.querySelector('.gv'),expEl);
+    if(!AUD.on&&!AUD.missing){} 
+    m.appendChild(el('div','small muted gaudio-note',AUD.missing?'الصوت بتاع الأصحاح ده لسه ما اتعملش.':''));
     let sx=null,sy=null;
     m.addEventListener('touchstart',e=>{
       if(e.touches.length!==1)return;

@@ -259,3 +259,11 @@ nav.tabs button .ic{display:grid;place-items:center;height:24px}
 .ask-u b{color:var(--green)}
 .ask-u .mut{color:#8b7a58;font-size:.94em}
 .ask-none b{color:var(--red)}
+
+/* spoken walkthrough */
+.gline{display:flex;align-items:center;gap:8px}
+.gspeak{margin-inline-start:auto;border:0;background:var(--green,#1f4d3a);color:#fff;font-family:inherit;font-size:13px;padding:6px 12px;border-radius:999px;white-space:nowrap}
+.gv.reading{background:#eef4ee;border-radius:10px;box-shadow:inset 0 0 0 2px rgba(31,77,58,.55)}
+.card.reading{box-shadow:inset 0 0 0 2px rgba(31,77,58,.3)}
+.gaudio-note{margin-top:6px}
+@media(max-width:400px){.brand{font-size:1.14em}}
