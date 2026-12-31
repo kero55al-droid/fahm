@@ -7,7 +7,7 @@ const T=(x,y,txt,size,fill,anchor,weight)=>`<text x="${x}" y="${y}" font-size="$
 const dot=(x,y,on)=>`<circle cx="${x}" cy="${y}" r="${on?5:3.6}" fill="${on?RED:'#8fa39a'}" stroke="#fffdf8" stroke-width="1.6"/>`;
 const city=(x,y,id,label,hl,dx,dy)=>{
   const on=!hl||!hl.length||hl.includes(id);
-  return `<g opacity="${on?1:.22}">${dot(x,y,on&&hl&&hl.length)}${T(x+(dx||0),y+(dy||-10),label,on?11.5:10.5,on?INK:'#9aa8a1')}</g>`;
+  return `<g opacity="${on?1:.85}">${dot(x,y,on&&hl&&hl.length)}${T(x+(dx||0),y+(dy||-10),label,on?11.5:11,on?INK:'#3d5049','middle',on?600:700)}</g>`;
 };
 const VIS={};
 
@@ -60,24 +60,31 @@ VIS['jerusalem']=hl=>svg('0 0 360 320',`
  <rect x="6" y="286" width="348" height="22" fill="#fffdf8" opacity=".8"/>
  ${T(180,301,'أورشليم في زمن يسوع — رسم تخطيطي',8.5,'#8b7a58')}
 `);
-VIS['paul-world']=hl=>svg('0 0 400 280',`
- <rect width="400" height="280" fill="${LAND}"/>
- <path d="M0 0 L120 0 C150 40 120 90 150 130 C175 165 120 200 140 280 L0 280 Z" fill="${SEA}" opacity=".9"/>
- <path d="M250 0 C230 60 300 80 280 140 C265 190 320 210 300 280 L400 280 L400 0 Z" fill="${SEA}" opacity=".55"/>
- ${T(60,250,'البحر المتوسط',9,'#7d9aa0')}
- ${city(95,60,'rome','روما',hl,0,-12)}
- ${city(215,55,'thessalonica','تسالونيكي',hl,0,-12)}
- ${city(300,120,'ephesus','أفسس',hl,0,-12)}
- ${city(330,150,'colossae','كولوسي',hl,18,10)}
- ${city(322,166,'laodicea','لاودكية',hl,30,18)}
- ${city(180,140,'corinth','كورنثوس',hl,0,16)}
- ${city(345,240,'jerusalem','أورشليم',hl,-6,16)}
- <path d="M105 65 C160 70 260 100 320 143" fill="none" stroke="${RED}" stroke-width="2" stroke-dasharray="6 5"/>
- <path d="M318 150 C300 170 200 120 150 145" fill="none" stroke="${RED}" stroke-width="1.4" stroke-dasharray="2 4" opacity=".5"/>
- <text x="205" y="84" font-size="10" fill="${RED}" text-anchor="middle" font-family="'SF Arabic','Segoe UI',Tahoma,sans-serif" font-weight="700" paint-order="stroke" stroke="#fbf7ec" stroke-width="4">أنسيمس هرب</text>
- <text x="205" y="99" font-size="10" fill="${RED}" text-anchor="middle" font-family="'SF Arabic','Segoe UI',Tahoma,sans-serif" font-weight="700" paint-order="stroke" stroke="#fbf7ec" stroke-width="4">ورجّعه بولس مع خطاب</text>
- <rect x="6" y="258" width="388" height="20" fill="#fffdf8" opacity=".8"/>
- ${T(200,272,'كولوسي في وادي ليكس — روما عاصمة الإمبراطورية',9,'#8b7a58')}
+VIS['paul-world']=hl=>svg('0 0 400 300',`
+ <rect width="400" height="300" fill="#cfe0e4"/>
+ <path d="M34 0 L96 0 C108 34 92 62 84 88 L116 116 L106 130 L64 104 L40 128 L24 84 Z" fill="${LAND}" stroke="#b9a883" stroke-width="1.5"/>
+ <path d="M148 0 L226 0 L222 56 L206 96 L186 84 L166 50 Z" fill="${LAND}" stroke="#b9a883" stroke-width="1.5"/>
+ <path d="M236 40 L400 30 L400 156 L302 168 L248 140 L232 92 Z" fill="${LAND}" stroke="#b9a883" stroke-width="1.5"/>
+ <path d="M330 168 L400 156 L400 300 L326 300 L318 220 Z" fill="${LAND}" stroke="#b9a883" stroke-width="1.5"/>
+ <ellipse cx="296" cy="182" rx="14" ry="8" fill="${LAND}" stroke="#b9a883" stroke-width="1.2"/>
+ <ellipse cx="196" cy="196" rx="18" ry="7" fill="${LAND}" stroke="#b9a883" stroke-width="1.2"/>
+ ${T(128,240,'البحر المتوسط',10.5,'#5f8289')}
+ ${T(330,78,'آسيا الصغرى',9.5,'#a08d67')}
+ ${T(360,210,'اليهودية',9.5,'#a08d67')}
+ ${T(58,60,'إيطاليا',9.5,'#a08d67')}
+ <path d="M330 148 Q205 196 92 84" fill="none" stroke="${RED}" stroke-width="2" stroke-dasharray="6 5"/>
+ <path d="M98 92 Q212 124 322 154" fill="none" stroke="#7d5418" stroke-width="2.2"/>
+ <text x="166" y="200" font-size="10.5" fill="${RED}" text-anchor="middle" font-family="'SF Arabic','Segoe UI',Tahoma,sans-serif" font-weight="700" paint-order="stroke" stroke="#eef4f5" stroke-width="5">أنسيمس هرب إلى روما</text>
+ <text x="206" y="108" font-size="10.5" fill="#7d5418" text-anchor="middle" font-family="'SF Arabic','Segoe UI',Tahoma,sans-serif" font-weight="700" paint-order="stroke" stroke="#f4ecd8" stroke-width="5">رجع معه بولس بالخطاب</text>
+ ${city(86,74,'rome','روما',hl,0,-12)}
+ ${city(200,60,'thessalonica','تسالونيكي',hl,0,-12)}
+ ${city(272,104,'ephesus','أفسس',hl,0,-12)}
+ ${city(330,140,'colossae','كولوسي',hl,14,-8)}
+ ${city(340,160,'laodicea','لاودكية',hl,18,16)}
+ ${city(150,150,'corinth','كورنثوس',hl,-26,16)}
+ ${city(352,240,'jerusalem','أورشليم',hl,-8,18)}
+ <rect x="6" y="274" width="388" height="20" fill="#fffdf8" opacity=".92"/>
+ ${T(200,288,'كولوسي في وادي ليكس — روما عاصمة الإمبراطورية',9,'#8b7a58')}
 `);
 
 /* ================= OBJECTS ================= */
