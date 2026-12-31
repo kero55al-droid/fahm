@@ -233,3 +233,29 @@ nav.tabs button .ic{display:grid;place-items:center;height:24px}
   background:#e9f2ec;color:var(--green);font-size:.62em;font-weight:700;margin-inline-end:.4em;vertical-align:middle}
 .btn-main{background:var(--green);color:#fffdf8;padding:11px 16px;border-radius:12px;font-weight:700}
 .btn-main:active{filter:brightness(.94)}
+
+/* guided nav pinned above the tab bar */
+.gnav{position:sticky;bottom:66px;margin-top:12px;padding:9px 10px;border-radius:14px;
+  background:rgba(255,253,248,.94);border:1px solid var(--line);backdrop-filter:blur(6px);z-index:5}
+
+/* ===== ask ===== */
+.ask-box .ask-form{display:flex;gap:8px;margin-top:4px}
+.ask-box input{flex:1;min-width:0;padding:12px 14px;border-radius:12px;border:1px solid var(--line);
+  background:#fffdf8;font:inherit;font-size:calc(1em * var(--fs,1));color:var(--ink)}
+.ask-box input:focus{outline:none;border-color:#cfe0d4;box-shadow:0 0 0 3px #eef3ec}
+.ask-box #askgo{background:var(--green);color:#fffdf8;padding:0 18px;border-radius:12px;font-weight:700}
+.ask-sug{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.chip{background:#eef3ec;border:1px solid #cfe0d4;color:var(--green);border-radius:99px;padding:7px 12px;font-size:.84em}
+.chip:active{background:#dfeade}
+.ask-ref{font-size:.92em;color:#8b7a58;margin:2px 0 8px}
+.ask-ref .lnk{background:none;border:0;padding:0;color:var(--green);font:inherit;font-weight:700;text-decoration:underline}
+.ask-verse{font-size:calc(1.06em * var(--fs,1));line-height:2;background:#f7fbf8;border:1px solid #dfeade;
+  border-radius:12px;padding:12px 14px}
+.ask-word .ww{font-weight:700;color:var(--green);font-size:1.02em}
+.ask-word .wg{color:#a97a2f;font-size:.86em;margin:3px 0 6px}
+.ask-word .wm{line-height:1.95}
+.ask-used{display:flex;flex-direction:column;gap:8px}
+.ask-u{text-align:start;background:#fffdf8;border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:.9em;line-height:1.7}
+.ask-u b{color:var(--green)}
+.ask-u .mut{color:#8b7a58;font-size:.94em}
+.ask-none b{color:var(--red)}

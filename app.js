@@ -92,10 +92,11 @@ function go(hash,replace){
   route();
 }
 function parseHash(){
-  const h=location.hash.replace(/^#\/?/,'');
+  const h=location.hash.replace(/^#\/?/,'').split('?')[0];
   if(!h)return{tab:'bible',mode:'home'};
   const p=h.split('/').filter(Boolean);
   if(p[0]==='notes')return{tab:'notes',mode:'notes'};
+  if(p[0]==='ask')return{tab:'ask',mode:'ask'};
   if(p[0]==='g'&&p[1]!=null)return{tab:'bible',mode:'guide',b:+p[1],c:+p[2],v:+(p[3]||1)};
   if(p[0]==='b'&&p[1]!=null){
     const b=+p[1];
@@ -109,6 +110,7 @@ async function route(){
   const s=parseHash();
   state.tab=s.tab; state.mode=s.mode; state.b=s.b; state.c=s.c;
   renderTabs();
+  if(s.mode==='ask')return renderAsk();
   if(s.mode==='notes')return renderNotes();
   if(s.mode==='home')return renderHome();
   if(s.mode==='chapters')return renderChapters(s.b);
@@ -238,6 +240,193 @@ function textCard(b,c,verses){
   return card;
 }
 
+/* ===== ask: answers only from the text and the explanations in the app ===== */
+const ASK_STOP=new Set(['ايه','إيه','فين','معنى','معني','الكلام','كلام','عن','على','في','من','الى','إلى','ايه؟','هو','هي','هل','ازاي','إزاي','ليه','لماذا','ماذا','مين','اللي','التي','الذي','ده','دي','دا','و','او','أو','ثم','كل','بعض','كان','كانت','يكون','قال','قالت','يقول','عن','عند','عندما','اذا','إذا','يا','اي','أي','ما','لا','لم','لن','قد','ان','أن','إن','هذا','هذه','ذلك','تلك','كيف','كم','اين','أين','بس','كده','يعني']);
+const ASK_NORM=s=>String(s||'')
+  .replace(/[\u064B-\u065F\u0670\u0640]/g,'')
+  .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+  .replace(/[^\u0621-\u064A0-9a-zA-Z\s]/g,' ')
+  .replace(/\s+/g,' ').trim().toLowerCase();
+function askTerms(q){
+  const n=ASK_NORM(q);
+  const raw=n.split(' ').filter(Boolean);
+  const t=raw.filter(w=>w.length>1&&!ASK_STOP.has(w));
+  return {phrase:n,terms:t.length?t:raw};
+}
+let ASK_IDX=null;
+async function buildAskIndex(){
+  if(ASK_IDX)return ASK_IDX;
+  const [st]=await Promise.all([loadStudy()]);
+  const rows=[];
+  // explained chapters first: verse text + the app's own words about it
+  const study=st||{};
+  for(const b of Object.keys(study)){
+    const bb=+b;
+    const txt=await loadText(bb).catch(()=>null);
+    if(!txt)continue;
+    for(const c of Object.keys(study[bb])){
+      const cc=+c, ch=study[bb][cc], verses=txt.c[cc-1]||[];
+      const secs=ch.sections||[];
+      verses.forEach((t,i)=>{
+        const v=i+1;
+        const sec=secs.find(x=>{const n=arNum(x.r);const a=n[0],z=n[1]!=null?n[1]:n[0];return n.length&&v>=a&&v<=z;});
+        const words=(ch.w||[]).filter(w=>{
+          const base=String(w.w||'').split(/[\/،,(]/).map(x=>x.trim()).filter(Boolean);
+          return base.some(x=>x.length>2&&String(t).includes(x));
+        });
+        rows.push({b:bb,c:cc,v,t,kind:'verse',exp:sec?sec.t:(ch.e||''),secH:sec?sec.h:'',
+          study:ASK_NORM([sec?sec.t:'',ch.e||'',sec?sec.h:'',ch.h||'',(ch.w||[]).map(w=>w.w+' '+w.g+' '+w.m).join(' ')].join(' ')),
+          words:words});
+      });
+      // chapter-level word entries as their own searchable rows
+      (ch.w||[]).forEach(w=>{
+        rows.push({b:bb,c:cc,v:null,t:'',kind:'word',w:w,exp:ch.e||'',secH:'',
+          study:ASK_NORM(w.w+' '+(w.g||'')+' '+(w.m||''))});
+      });
+    }
+  }
+  // the rest of the New Testament text, verses only (no explanation attached)
+  for(let bb=39;bb<=65;bb++){
+    const txt=await loadText(bb).catch(()=>null);
+    if(!txt||!txt.c)continue;
+    for(let c=1;c<=txt.c.length;c++){
+      if(study[bb]&&study[bb][c])continue;   // already indexed with its explanation
+      const verses=txt.c[c-1]||[];
+      verses.forEach((t,i)=>rows.push({b:bb,c,v:i+1,t,kind:'nt',exp:'',secH:'',study:''}));
+    }
+  }
+  ASK_IDX=rows;
+  return rows;
+}
+function askVariants(t){
+  const v=[t];
+  if(t.startsWith('ال')&&t.length>4)v.push(t.slice(2));
+  const base=v[v.length-1];
+  if(base.length>=5)v.push(base.slice(0,4));
+  if(base.length>=6)v.push(base.slice(0,5));
+  return v;
+}
+function askScore(row,q){
+  const {phrase,terms}=q;
+  const vt=ASK_NORM(row.t);
+  let s=0;
+  if(vt&&phrase.length>6&&vt.includes(phrase))s+=60;
+  for(const term of terms){
+    let bv=0,bs=0;
+    for(const v of askVariants(term)){
+      if(vt&&vt.includes(v))bv=Math.max(bv,v===term?14:9);
+      if(row.study&&row.study.includes(v))bs=Math.max(bs,v===term?9:6);
+    }
+    s+=bv+bs;
+  }
+  if(terms.length>1){
+    const inV=terms.filter(t=>vt.includes(t)).length;
+    if(inV===terms.length)s+=25;
+  }
+  if(row.kind==='verse')s+=6;
+  if(row.kind==='word')s+=2;
+  return s;
+}
+function askExplain(row){
+  if(row.kind==='word'){
+    return {word:row.w};
+  }
+  return {exp:row.exp,secH:row.secH,words:row.words||[]};
+}
+function renderAskAnswer(m,q){
+  const ans=el('div');ans.id='askout';
+  const {terms}=q;
+  const scored=ASK_IDX.map(r=>({r,s:askScore(r,q)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+  const best=scored.slice(0,6);
+  const present=terms.filter(t=>ASK_IDX.some(r=>{
+    const vt=ASK_NORM(r.t);
+    return askVariants(t).some(v=>vt.includes(v)||(r.study&&r.study.includes(v)));
+  }));
+  if(!best.length||best[0].s<8||!present.length){
+    ans.appendChild(el('div','card ask-none',`<b>مش لاقي حاجة في الكتاب عن «${esc(q.raw)}».</b>
+      <div class="small muted" style="margin-top:8px">الشرح اللي في التطبيق لسه مش مغطي كل حاجة، وأنا ما بجيبش كلام من بره الكتاب والشرح اللي موجود. جرّب كلمة تانية، زي «الكرمة» أو «المحبة» أو «السلام».</div>`));
+    return ans;
+  }
+  const top=best[0].r;
+  const head=el('div','card');
+  head.appendChild(el('div','sec-h','<span class="ic">'+I.exp+'</span><h3>أقرب حاجة لقيتها</h3>'));
+  if(top.kind==='word'){
+    head.appendChild(el('div','ask-ref',`<button class="lnk" data-b="${top.b}" data-c="${top.c}">${esc(BOOKS[top.b].n)} ${ar(top.c)}</button> · كلمة «${esc(top.w.w)}»`));
+    const wb=el('div','ask-word');
+    wb.innerHTML=`<div class="ww">${esc(top.w.w)}</div><div class="wg">${esc(top.w.g||'')}</div><div class="wm">${esc(top.w.m||'')}</div>`;
+    head.appendChild(wb);
+  }else{
+    head.appendChild(el('div','ask-ref',`<button class="lnk" data-b="${top.b}" data-c="${top.c}" data-v="${top.v}">${esc(BOOKS[top.b].n)} ${ar(top.c)}: ${ar(top.v)}</button>`));
+    head.appendChild(el('div','ask-verse',esc(top.t)));
+    if(top.secH)head.appendChild(el('div','small muted','الشرح: '+esc(top.secH)));
+  }
+  ans.appendChild(head);
+  if(top.kind!=='word'&&top.exp){
+    const ec=el('div','card');
+    ec.appendChild(el('div','sec-h','<span class="ic">'+I.exp+'</span><h3>الشرح</h3>'));
+    const bd=el('div','expbody');
+    bd.innerHTML=top.exp.split('\n\n').map(x=>`<p>${esc(x)}</p>`).join('');
+    ec.appendChild(bd);ans.appendChild(ec);
+  }
+  if(top.kind==='verse'&&top.words&&top.words.length){
+    ans.appendChild(wordsCard(top.words));
+  }
+  if(present.length<terms.length){
+    const miss=terms.filter(t=>present.indexOf(t)<0);
+    ans.appendChild(el('div','card small muted','ملاحظة: مفيش حاجة في الكتاب ولا في الشرح عن «'+miss.join('»، «')+'»، فالجواب فوق مبني على باقي كلامك بس.'));
+  }
+  const used=best.slice(0,4);
+  const uc=el('div','card');
+  uc.appendChild(el('div','sec-h','<span class="ic">'+I.link+'</span><h3>الآيات اللي استخدمتها</h3>'));
+  const ul=el('div','ask-used');
+  used.forEach(({r})=>{
+    const b=el('button','ask-u');
+    if(r.kind==='word'){b.innerHTML=`<b>${esc(BOOKS[r.b].n)} ${ar(r.c)}</b> — كلمة «${esc(r.w.w)}»`;b.onclick=()=>go(`#/b/${r.b}/${r.c}/1`);}
+    else{b.innerHTML=`<b>${esc(BOOKS[r.b].n)} ${ar(r.c)}: ${ar(r.v)}</b> <span class="mut">${esc(String(r.t).slice(0,70))}…</span>`;b.onclick=()=>go(`#/b/${r.b}/${r.c}/${r.v}`);}
+    ul.appendChild(b);
+  });
+  uc.appendChild(ul);
+  if(top.kind==='nt')uc.appendChild(el('div','small muted','الأصحاح ده لسه ما اتشرحش بالتفصيل، فدي الآية من النص بس.'));
+  ans.appendChild(uc);
+  ans.querySelectorAll('.lnk').forEach(x=>x.onclick=()=>{
+    const b=+x.dataset.b,c=+x.dataset.c,v=x.dataset.v?+x.dataset.v:1;
+    go(`#/b/${b}/${c}/${v}`);
+  });
+  return ans;
+}
+async function renderAsk(){
+  setHeader('اسأل','');hideFont();
+  const m=$('#view');
+  const qs=(new URLSearchParams(location.hash.split('?')[1]||'')).get('q')||'';
+  m.innerHTML='';
+  const box=el('div','card ask-box');
+  box.innerHTML=`<div class="sec-h"><span class="ic">${I.exp}</span><h3>اسأل عن حاجة في الأصحاحات المشروحة</h3></div>
+    <div class="small muted" style="margin:-2px 0 10px">بجاوب من نص الكتاب والشرح اللي جوه التطبيق بس. لو ملقيتش، بقولك ملقيتش.</div>
+    <div class="ask-form"><input id="askin" type="search" placeholder="مثال: إيه معنى أنا الكرمة الحقيقية؟" value="${esc(qs)}"><button id="askgo">اسأل</button></div>
+    <div class="ask-sug">${['الكرمة الحقيقية','الغفران','المحبة','السلام اللي بيعطيه','الثبات'].map(x=>`<button class="chip" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+  m.appendChild(box);
+  const out=el('div');out.id='askout';m.appendChild(out);
+  const input=box.querySelector('#askin');
+  const run=async()=>{
+    const raw=input.value.trim();
+    if(!raw)return;
+    out.innerHTML='<div class="card loading">بفتّش…</div>';
+    try{
+      await buildAskIndex();
+      const q=askTerms(raw);q.raw=raw;
+      out.innerHTML='';
+      out.appendChild(renderAskAnswer(m,q));
+    }catch(e){
+      out.innerHTML='<div class="card"><b>مش قادر أفتّش دلوقتي.</b></div>';
+    }
+    window.scrollTo(0,0);
+  };
+  box.querySelector('#askgo').onclick=run;
+  input.onkeydown=e=>{if(e.key==='Enter')run();};
+  box.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{input.value=c.dataset.q;run();});
+  if(qs)run();
+}
+
 /* ===== guided walkthrough (اشرحلي) ===== */
 async function renderGuide(b,c,v){
   setHeader(`${BOOKS[b].n} ${ar(c)}`,'',true);
@@ -274,7 +463,7 @@ async function renderGuide(b,c,v){
     const open=el('button','btn-ghost','ملاحظة أو لون للآية');
     open.onclick=()=>go(`#/b/${b}/${c}/${vv}`);
     tr.appendChild(open);m.appendChild(tr);
-    const nav=el('div','row');nav.style.marginTop='10px';
+    const nav=el('div','row gnav');
     const stop=el('button','btn-ghost','إيقاف');
     stop.onclick=()=>go(`#/b/${b}/${c}`);
     nav.appendChild(stop);
@@ -289,6 +478,19 @@ async function renderGuide(b,c,v){
     nx.style.marginInlineStart='auto';
     nav.appendChild(nx);
     m.appendChild(nav);
+    let sx=null,sy=null;
+    m.addEventListener('touchstart',e=>{
+      if(e.touches.length!==1)return;
+      sx=e.touches[0].clientX;sy=e.touches[0].clientY;
+    },{passive:true});
+    m.addEventListener('touchend',e=>{
+      if(sx==null)return;
+      const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+      sx=null;
+      if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)+20)return;
+      if(dx>0&&vv<n)go(`#/g/${b}/${c}/${vv+1}`,true);
+      else if(dx<0&&vv>1)go(`#/g/${b}/${c}/${vv-1}`,true);
+    });
   }catch(e){
     m.innerHTML=`<div class="card"><b>مش قادر أفتح الشرح.</b></div>`;
   }
